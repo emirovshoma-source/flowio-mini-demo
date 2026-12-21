@@ -1,0 +1,1525 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' https://telegram.org/js/telegram-web-app.js; img-src data:; connect-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Flowio · учебное демо для Telegram</title>
+<template id="telegram-sdk-template"><script src="https://telegram.org/js/telegram-web-app.js"></script></template>
+<script>
+(function(){
+ var g=window,n=navigator||{},l=location||{},r=document.referrer||"";
+ var inTelegram=Boolean(g.TelegramWebviewProxy)||Boolean(g.Telegram&&g.Telegram.WebApp)||/Telegram/i.test(n.userAgent||"")||/(?:^|[#&])tgWebApp(?:Data|Version|Platform|ThemeParams)=/.test(l.hash||"")||/^https:\/\/(?:web\.)?telegram\.org(?:\/|$)/.test(r);
+ if(!inTelegram)return;
+ var tpl=document.getElementById("telegram-sdk-template");
+ var src=tpl&&tpl.content&&tpl.content.querySelector("script");
+ var url=src?src.getAttribute("src"):"https://telegram.org/js/telegram-web-app.js";
+ document.write('<script src="'+url+'"></'+'script>');
+})();
+</script>
+<style>*{box-sizing:border-box} :root{--ink:#151e35;--mut:#64728b;--paper:#f5f7fb;--line:#e4e9f2;--blue:#554be4;--good:#087961;--bad:#bb3c4a;--light:#eeedff}
+.focus p.cause{color:#ffdfaa;overflow-wrap:anywhere}.item,.panel,dialog{overflow-wrap:anywhere}.stat b,.amount{font-variant-numeric:tabular-nums}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.45 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:transparent;border:0;padding:0;font-weight:550;transition:background .15s,color .15s}button:disabled{opacity:.48;cursor:default}button:hover:not(:disabled){color:var(--blue)}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #9694fe;outline-offset:2px}svg{flex-shrink:0;vertical-align:middle}h1,h2,h3,p{margin:0}h1{font-size:29px;letter-spacing:-1px;font-weight:650}h2{font-size:18px;letter-spacing:-.45px}h3{font-size:15px}small,.sm{font-size:12px;color:var(--mut)}.muted{color:var(--mut)}.green{color:var(--good)}.red{color:var(--bad)}.link{color:var(--blue);font-size:13px}.right{text-align:right}.num{white-space:nowrap}
+#side{position:fixed;inset:0 auto 0 0;width:214px;background:white;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:26px 15px;z-index:3}
+.logo{display:flex;gap:9px;align-items:center;font-weight:730;letter-spacing:-1.5px;font-size:28px;padding:0 12px;margin-bottom:30px}
+.company{display:flex;border:1px solid var(--line);border-radius:13px;padding:11px;align-items:center;gap:10px;margin:0 1px 28px}
+.company strong{font-size:15px}.company small{display:block;font-size:11px}
+.mark,.avatar,.icon{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;background:var(--light);color:var(--blue)}
+.mark{background:#172340;color:white}.eyebrow{font-weight:650;color:#77829b;font-size:10px;letter-spacing:1.2px;padding:0 13px;margin-bottom:10px}
+nav,.bottom{display:grid;gap:5px}.bottom{margin-top:auto}nav button,.bottom button{padding:12px 13px;border-radius:10px;color:#53627b;justify-content:start;gap:12px}nav button.active{background:var(--light);color:var(--blue)}nav button:hover,.bottom button:hover{background:var(--paper)}.count{font-size:11px;background:#ffefdd;color:#a25319;border-radius:6px;padding:2px 7px;margin-left:auto}
+#workspace{margin-left:214px}header{border-bottom:1px solid var(--line);background:white;display:flex;align-items:center;justify-content:space-between;padding:0 3.1%;height:70px}
+.wrap,.row,.between,.tools,.label{display:flex;align-items:center;gap:10px}.wrap{flex-wrap:wrap}.row{min-width:0}.between{justify-content:space-between}.tools{gap:8px}.label{color:var(--mut);font-size:13px;font-weight:500}
+.badge{display:inline-flex;align-items:center;gap:6px;border-radius:7px;padding:4px 9px;background:#eef2fa;color:#54637e;font-size:12px;font-weight:550}.badge.ok{color:var(--good);background:#e0f6ef}.badge.warn{background:#fff1de;color:#925009}.badge.fail{background:#ffebef;color:var(--bad)}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:currentColor}.avatar{border-radius:50%;font-size:12px;font-weight:700}
+.btn,.square{border-radius:10px;border:1px solid #dce2ee;background:white;min-height:39px;padding:9px 15px;font-size:13px;box-shadow:0 1px 2px #23387107}
+.square{padding:8px;min-width:37px}.btn.primary{background:var(--blue);color:white;border-color:var(--blue)}.primary:hover:not(:disabled){background:#423acb;color:white}
+main{padding:26px 3.1% 48px;max-width:1580px;margin:auto}.heading{margin-bottom:21px}.heading p{margin-top:4px}
+.cards,.split,.cols{display:grid;gap:18px;grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:18px}.split{grid-template-columns:minmax(0,1.85fr) minmax(320px,1fr)}.cols{grid-template-columns:1fr 1fr}
+.panel,.stat{border:1px solid var(--line);border-radius:17px;background:white;padding:21px;min-width:0;box-shadow:0 3px 7px #23387103}
+.stat{position:relative;display:block;text-align:left;overflow:hidden;font-weight:400}.stat:hover:not(:disabled){color:inherit;border-color:#aaa5f0}.stat .icon{height:30px;width:30px;border-radius:9px}.in{color:var(--good);background:#e1f6ef}.out{color:#c45340;background:#ffede7}.stat b,.money{display:block;letter-spacing:-1.2px;font-size:clamp(23px,2.1vw,35px);font-weight:650;margin:8px 0 4px;line-height:1.25;overflow-wrap:anywhere}.stat .jump{position:absolute;right:20px;top:26px;color:#97a4b6}
+.panel h2+.muted{margin-top:4px}.panel>.between:first-child{margin-bottom:15px}.panel+.panel:not(.split *,.cols *){margin-top:18px}
+.switch{display:flex;gap:2px;padding:4px;background:#f0f3f9;border-radius:10px}.switch button{flex:1;padding:6px 10px;white-space:nowrap;font-size:12px;border-radius:7px;color:#596883}.switch .on{background:white;box-shadow:0 1px 4px #273b551c;color:#2a3451}
+.chart{position:relative}.chart>svg{display:block;width:100%;height:auto;overflow:visible}.tip{position:absolute;top:0;display:none;padding:8px 12px;color:white;background:#16233e;pointer-events:none;border-radius:8px;z-index:2;font-size:12px}.legend{margin-top:13px;gap:18px;font-size:12px;color:var(--mut)}
+.focus{background:linear-gradient(124deg,#29274e,#302b68 75%,#39327b);color:white;display:flex;flex-direction:column;border:0}.focus .label,.focus small{color:#d2cffb}.focus .money{font-size:32px;margin:8px 0 6px}.focus .switch{background:#ffffff19;margin:17px 0 14px}.focus .switch button{color:#e4e1ff}.focus .switch button.on{color:#28255d}.focus .btn{background:#ffffff13;border-color:#ffffff38;color:white;margin-top:auto}.focus .btn:hover{background:#ffffff26}.focus p{font-size:13px;line-height:1.5;padding-bottom:20px;color:#eeeefe}.focus .dot{color:#9df4cc}.focus.risk .dot{color:#ffbb83}
+.list{margin-top:8px}.item{display:flex;align-items:center;gap:12px;min-width:0;width:100%;text-align:left;padding:13px 0;border-top:1px solid #eef1f6;font-weight:400}.item b{font-weight:600}.flex{flex:1;min-width:0;overflow-wrap:anywhere}.item small{display:block;margin-top:2px}.amount{font-size:14px;font-weight:620;white-space:nowrap}.item .meta{font-size:13px;color:var(--mut);width:19%}.item .date{width:70px;color:var(--mut);font-size:13px}
+input,select{display:block;min-height:42px;background:white;border:1px solid #d8dfed;border-radius:9px;padding:9px 11px;width:100%;max-width:100%;min-width:0}
+label{display:block;font-size:13px;font-weight:560;color:#43516a;margin-bottom:13px}label input,label select{margin-top:5px;font-size:14px;font-weight:400;color:var(--ink)}
+.filter{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px}.hint{padding:12px 15px;background:#f1f3ff;color:#49478c;font-size:13px;border-radius:10px;margin:12px 0;overflow-wrap:anywhere}.hint.risk{background:#fff1e4;color:#904323}.help{line-height:1.65;color:#4a5973}.help p{margin:10px 0}.bar{background:#eef1f8;height:8px;border-radius:7px;margin:8px 0 12px;overflow:hidden}.bar i{display:block;height:100%;border-radius:7px;background:var(--blue)}
+dialog{border:0;background:white;padding:24px;width:min(520px,95%);border-radius:20px;color:var(--ink);box-shadow:0 24px 90px #0d163552;max-height:90dvh}dialog::backdrop{background:#10213b60;backdrop-filter:blur(3px)}dialog>.between{margin-bottom:20px}dialog p{margin:10px 0;overflow-wrap:anywhere}.error{color:var(--bad);margin:10px 0}.mini{max-height:220px;overflow:auto}
+#toast{position:fixed;bottom:26px;right:20px;max-width:85vw;background:#142240;color:white;border-radius:12px;z-index:5;font-size:14px;box-shadow:0 5px 22px #15213f30}#toast:not(:empty){padding:14px 18px}.wide{width:100%}.mobile{display:none}.mini .item{font-size:13px}.spaced{margin-top:16px}
+@media(max-width:1150px){#side{width:180px;padding:20px 9px}#workspace{margin-left:180px}.split{grid-template-columns:minmax(0,1.5fr) minmax(285px,1fr)}.panel,.stat{padding:16px}.switch button{padding:6px}.stat .jump{display:none}.cards,.split{gap:12px}.item .meta{display:none}.company small{font-size:10px}}
+@media(max-width:950px){#side{position:static;width:100%;padding:9px 3%;border:0}.company,.eyebrow,.bottom,.logo{display:none}nav{display:flex;justify-content:space-around;gap:2px}nav button{flex-direction:column;gap:4px;font-size:12px;padding:8px;flex:1}#workspace{margin:0}header{height:55px}.mobile{display:inline-flex}.desktop,.count{display:none}.split{grid-template-columns:1fr}.focus .switch{margin:10px 0}.focus .btn{align-self:start}.focus p{padding-bottom:12px}.chart{max-width:710px;margin:auto}.heading{margin-bottom:14px}.focus .money{font-size:28px}}
+@media(max-width:700px){main{padding:16px 12px 32px}h1{font-size:24px}h2{font-size:16px}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:12px}.cards .stat:first-child{grid-column:1/-1}.stat,.panel{padding:14px}.stat b{font-size:20px}.stat:first-child b{font-size:27px}.stat .icon{display:none}.stat small{font-size:11px}.heading,.stack{align-items:flex-start;flex-direction:column}.heading .tools{width:100%}.heading .btn{flex:1}.filter{grid-template-columns:1fr 1fr}.filter input{grid-column:1/-1}.cols{grid-template-columns:1fr;gap:8px}.item{gap:7px;font-size:13px}.item .date,.item .icon{display:none}.amount{font-size:13px}.label{font-size:12px}.chart text{font-size:16px}.legend{gap:9px;font-size:11px}.split{margin-bottom:12px}.badge{font-size:11px}.btn{padding:9px 10px}.switch button{font-size:11px}.item b{overflow-wrap:anywhere}.field{min-width:0}nav button{font-size:11px;padding:7px 3px}dialog{padding:17px}.tools{flex-wrap:wrap}.between{flex-wrap:wrap}.num,.amount{white-space:normal;overflow-wrap:anywhere}input,select,label input,label select{font-size:16px}.item .amount{max-width:43%;text-align:right}.focus .btn{width:100%}.avatar{display:none}}
+
+/* Next — в DOM решение всегда предшествует графику. */
+.badge.next{background:#edeaff;color:#4f41c4}
+.sr-only{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+.risk-state{align-self:start;margin:3px 0 10px;padding:4px 10px;border-radius:8px;font-weight:600;font-size:13px;color:#b6ffdb;background:#b6ffdb18}
+.risk .risk-state{background:#ffda9a1c;color:#ffda9a}
+@media(min-width:951px){
+ .forecast-grid>.focus{grid-column:2;grid-row:1}
+ .forecast-grid>.panel:not(.focus){grid-column:1;grid-row:1}
+}
+@media(max-width:950px){
+ .forecast-grid>.focus{grid-row:1}
+ .focus .switch button,.focus .btn,.tools .btn{min-height:44px}
+ .focus .money{margin:0}
+ .focus>.between:first-child{margin-bottom:5px}
+ .focus p{padding-bottom:9px}
+ .focus .switch{margin:10px 0}
+}
+@media(max-width:440px){
+ header .tools{gap:5px}
+ header .tools .btn{padding:6px 9px}
+ .mobile svg{width:25px}
+ .heading{gap:8px}
+ .stat{padding:10px 12px}
+ .stat b{margin:4px 0 1px}
+ .cards .stat:first-child{display:grid;grid-template-columns:1fr auto;align-items:center}
+ .cards .stat:first-child b{grid-row:1/3;grid-column:2;margin:0;font-size:22px;max-width:46vw}
+ .cards .stat:first-child small{grid-column:1}
+}
+@media(max-width:365px){header .tools .row svg,header .mobile svg{display:none}nav button{font-size:10px}header .row{gap:5px}}
+
+@media(max-width:440px){#top .session-date{display:none}}
+.compare{display:grid;gap:3px;margin:12px 0;padding:4px;background:#ffffff10;border-radius:12px}
+.compare button{width:100%;justify-content:space-between;text-align:left;line-height:1.3;padding:9px;border-radius:8px;font-size:12px;color:#eeedff;min-height:38px}
+.compare button:hover:not(:disabled){background:#ffffff26;color:white}
+.compare button[aria-pressed="true"],.compare button[aria-pressed="true"]:hover:not(:disabled){background:white;color:#28255d}
+.compare b{text-align:right;min-width:36%;font-size:13px}
+.focus .variant-note{color:#dbdbff;font-size:12px}
+.forecast-grid .focus p{padding-bottom:10px}
+@media(max-width:950px){.compare button{min-height:44px}}
+
+.match-panel{margin-bottom:18px}
+.match{border-top:1px solid var(--line);padding:14px 0;margin-top:10px}
+.match summary{cursor:pointer;font-weight:600;line-height:1.8}
+.match summary .badge{margin-left:8px}
+.match-rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px;margin:12px 0;max-height:360px;overflow:auto}
+.match-row{padding:14px;background:var(--paper);border-radius:12px;min-width:0}
+.match-row p{margin:6px 0}
+@media(max-width:700px){.match .btn,.match-panel .link{min-height:44px}.match summary .badge{display:flex;width:fit-content;margin:5px 0}}
+
+/* Сводка строится по текущему состоянию непосредственно перед печатью. */
+#sheet{display:none}
+@page{size:A4 portrait;margin:20mm}
+@media print{
+ html,body{margin:0;padding:0;background:white;color:black;width:auto}
+ body>*:not(#sheet){display:none!important}
+ #sheet{display:block;font:12pt/1 "Times New Roman",serif;color:#000;background:#fff;padding:0;margin:0}
+ #sheet *{font-family:inherit;color:inherit;line-height:1;letter-spacing:normal}
+ #sheet h1{font-size:14pt;font-weight:bold;text-align:center;margin:0 0 9pt}
+ #sheet h2{font-size:12pt;font-weight:bold;margin:12pt 0 6pt}
+ #sheet h1,#sheet h2{break-after:avoid}
+ #sheet p{margin:5pt 0;text-indent:1.25cm;text-align:justify;overflow-wrap:anywhere}
+ #sheet table{font-size:11pt;width:100%;border-collapse:collapse;break-inside:avoid;table-layout:fixed}
+ #sheet tr{break-inside:avoid}
+ #sheet th,#sheet td{border:0;padding:3pt 2pt;text-align:right;vertical-align:top;overflow-wrap:anywhere}
+ #sheet th:first-child{text-align:left}
+ #sheet tbody th{font-weight:normal}
+ #sheet table:not(.variants) tr:last-child>*{font-weight:bold}
+ #sheet .variants th:first-child{width:31%}
+}
+
+
+[hidden]{display:none!important}
+#mini-account{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 4%;background:#fff;border-bottom:1px solid var(--line,#e4e9f2);font:13px/1.4 "Segoe UI",Arial,sans-serif;color:var(--ink,#151e35)}
+.mini-account-brand,.mini-account-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0}
+.mini-account-brand strong{font-size:20px;letter-spacing:-1px}
+.mini-account-email{color:#53627b;overflow-wrap:anywhere}
+.mini-account-actions .btn{min-height:36px;padding:7px 11px}
+.mini-account-detail{flex:1 0 100%;margin:0;padding:9px 12px;border-radius:9px;background:#fff1de;color:#7b4310;overflow-wrap:anywhere}
+.mini-account-email{font-weight:600}
+.mini-demo-account{background:#eeedff;border-bottom:1px solid #d7d2ff;color:#343078}
+.mini-demo-account span{color:#4f4b86;overflow-wrap:anywhere}
+.mini-auth{max-width:460px;margin:28px auto;padding:22px;border:1px solid var(--line,#e4e9f2);border-radius:17px;background:#fff;box-shadow:0 3px 7px #23387108;font:14px/1.45 "Segoe UI",Arial,sans-serif;color:var(--ink,#151e35)}
+.mini-auth h2{font-size:24px;letter-spacing:-.5px;margin-bottom:6px}
+.mini-auth .muted{color:var(--mut,#64728b);margin-bottom:14px}
+.mini-auth-tabs{display:flex;gap:8px;margin:14px 0}
+.mini-auth-tabs .btn[aria-pressed="true"]{background:var(--blue,#554be4);border-color:var(--blue,#554be4);color:#fff}
+.mini-auth-form{display:grid;gap:8px;margin-top:14px}
+.mini-auth-form label{margin:0}
+.mini-auth-form input{display:block;width:100%;min-height:42px;margin-top:5px;padding:9px 11px;border:1px solid #d8dfed;border-radius:9px;background:#fff;font:inherit}
+.mini-auth-form .btn{justify-content:center;min-height:42px;margin-top:6px}
+.mini-auth .error{color:var(--bad,#bb3c4a);margin:10px 0}
+.mini-auth .hint{color:#49478c;margin:10px 0}
+.mini-auth-status{padding:14px 0;text-align:center;color:#53627b}
+@media(max-width:700px){
+  #mini-account{padding:9px 12px}
+  .mini-account-actions{gap:6px}
+  .mini-account-actions .btn{min-height:40px}
+  .mini-auth{margin:12px auto;padding:16px 14px}
+}
+
+/* Flowio Mini App & Mobile Enhancement Layer (FL-014)
+   Additive stylesheet loaded after night/style.css.
+   No external fonts, no heavy effects, desktop/dialogs/print preserved. */
+
+:root {
+  --tg-safe-top: 0px;
+  --tg-safe-bottom: 0px;
+  --tg-safe-left: 0px;
+  --tg-safe-right: 0px;
+  --tg-viewport-h: 100dvh;
+  --mini-safe-top: max(env(safe-area-inset-top, 0px), var(--tg-safe-top, 0px));
+  --mini-safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--tg-safe-bottom, 0px));
+  --mini-safe-left: max(env(safe-area-inset-left, 0px), var(--tg-safe-left, 0px));
+  --mini-safe-right: max(env(safe-area-inset-right, 0px), var(--tg-safe-right, 0px));
+  --mini-nav-h: 64px;
+  --mini-ease: 150ms ease;
+}
+
+/* Short, calm transitions (120–180ms opacity/transform only) */
+.btn,
+.stat,
+.compare button,
+nav button,
+#mini-account button,
+#mini-auth button {
+  transition: opacity var(--mini-ease), transform var(--mini-ease);
+}
+
+.btn:active:not(:disabled),
+.stat:active:not(:disabled),
+.compare button:active:not(:disabled),
+nav button:active:not(:disabled),
+#mini-account button:active:not(:disabled),
+#mini-auth button:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+/* Calm account bar (#mini-account) — desktop & mobile, uncluttered */
+#mini-account:empty,
+#mini-account[hidden] {
+  display: none;
+}
+
+#mini-account {
+  margin-left: 214px;
+  background: #ffffff;
+  border-bottom: 1px solid var(--line);
+  padding: 10px 3.1%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+#mini-account p,
+#mini-account span,
+#mini-account small {
+  margin: 0;
+}
+
+#mini-account form {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+#mini-account button {
+  min-height: 36px;
+  padding: 7px 12px;
+  border-radius: 9px;
+  border: 1px solid #dce2ee;
+  background: #ffffff;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 550;
+}
+
+#mini-account button:hover:not(:disabled) {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+
+#mini-account button[type="submit"],
+#mini-account .primary {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #ffffff;
+}
+
+/* Calm auth screen (#mini-auth) with plain form / input / button */
+#mini-auth:empty,
+#mini-auth[hidden] {
+  display: none;
+}
+
+#mini-auth {
+  max-width: 440px;
+  margin: 28px auto;
+  padding: calc(22px + var(--mini-safe-top)) calc(20px + var(--mini-safe-right)) calc(24px + var(--mini-safe-bottom)) calc(20px + var(--mini-safe-left));
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 3px 10px #2338710a;
+}
+
+#mini-auth h1,
+#mini-auth h2 {
+  font-size: 22px;
+  letter-spacing: -0.4px;
+  margin: 0 0 8px;
+}
+
+#mini-auth p {
+  color: var(--mut);
+  font-size: 13.5px;
+  margin: 0 0 14px;
+}
+
+#mini-auth form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+#mini-auth label {
+  margin-bottom: 0;
+}
+
+#mini-auth input {
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #d4dceb;
+  border-radius: 10px;
+  background: #ffffff;
+  color: var(--ink);
+  font-size: 16px;
+}
+
+#mini-auth button {
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid #dce2ee;
+  background: #ffffff;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+#mini-auth button[type="submit"],
+#mini-auth button.primary {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #ffffff;
+  width: 100%;
+}
+
+#mini-auth button[type="submit"]:hover:not(:disabled),
+#mini-auth button.primary:hover:not(:disabled) {
+  opacity: 0.94;
+  color: #ffffff;
+}
+
+#mini-auth button[aria-pressed="true"],
+#mini-auth button.active {
+  background: var(--light);
+  border-color: var(--blue);
+  color: var(--blue);
+}
+
+#mini-auth [role="alert"],
+#mini-auth .error {
+  color: var(--bad);
+  font-size: 13px;
+}
+
+/* Tablet & desktop sidebar sync for #mini-account */
+@media (max-width: 1150px) {
+  #mini-account {
+    margin-left: 180px;
+  }
+}
+
+/* Mobile & Telegram Mini App layout (<= 950px, tuned for 360–430px) */
+@media (max-width: 950px) {
+  body {
+    min-height: var(--tg-viewport-h, 100dvh);
+    padding-left: var(--mini-safe-left);
+    padding-right: var(--mini-safe-right);
+  }
+
+  #mini-account {
+    margin-left: 0;
+    padding: calc(8px + var(--mini-safe-top)) 14px 8px;
+    gap: 8px;
+  }
+
+  #mini-account button {
+    min-height: 40px;
+  }
+
+  /* If #mini-account is hidden or empty, header#top carries the top safe-area inset */
+  #mini-account:empty + #workspace header#top,
+  #mini-account[hidden] + #workspace header#top,
+  body > #workspace header#top {
+    padding-top: var(--mini-safe-top);
+    min-height: calc(52px + var(--mini-safe-top));
+    height: auto;
+  }
+
+  header#top {
+    padding: 8px 14px;
+    min-height: 52px;
+    height: auto;
+    gap: 8px;
+  }
+
+  /* Bottom mobile navigation bar with safe-area support */
+  #side {
+    position: fixed;
+    inset: auto 0 0 0;
+    width: 100%;
+    background: #ffffff;
+    border-top: 1px solid var(--line);
+    border-right: 0;
+    padding: 6px calc(8px + var(--mini-safe-right)) calc(6px + var(--mini-safe-bottom)) calc(8px + var(--mini-safe-left));
+    z-index: 4;
+    box-shadow: 0 -2px 10px #151e350d;
+  }
+
+  #side nav {
+    display: flex;
+    justify-content: space-around;
+    gap: 4px;
+  }
+
+  #side nav button {
+    min-height: 46px;
+    padding: 6px 4px;
+    border-radius: 10px;
+    font-size: 11px;
+    line-height: 1.15;
+    flex: 1;
+  }
+
+  /* Generous bottom clearance above fixed nav + safe area */
+  main#view {
+    padding: 14px 12px calc(var(--mini-nav-h) + 28px + var(--mini-safe-bottom));
+  }
+
+  /* Free space for software keyboard when an input is focused */
+  html.mini-kb-open #side {
+    opacity: 0;
+    transform: translateY(100%);
+    pointer-events: none;
+  }
+
+  html.mini-kb-open main#view {
+    padding-bottom: calc(24px + var(--mini-safe-bottom));
+  }
+
+  /* Keep toast cleanly above bottom navigation */
+  #toast {
+    bottom: calc(var(--mini-nav-h) + 12px + var(--mini-safe-bottom));
+    left: 12px;
+    right: 12px;
+    max-width: none;
+  }
+
+  /* Dialog fits inside Telegram viewport & safe area */
+  dialog#modal {
+    max-height: calc(var(--tg-viewport-h, 100dvh) - 24px - var(--mini-safe-top) - var(--mini-safe-bottom));
+    overflow-y: auto;
+    margin: auto;
+  }
+}
+
+/* Calm, scannable hierarchy on 360–430px screens: balance, risk, upcoming payments */
+@media (max-width: 440px) {
+  #mini-auth {
+    margin: 12px;
+    border-radius: 15px;
+    padding: 18px 16px calc(20px + var(--mini-safe-bottom));
+  }
+
+  main#view {
+    padding: 12px 10px calc(var(--mini-nav-h) + 26px + var(--mini-safe-bottom));
+  }
+
+  .heading {
+    margin-bottom: 12px;
+  }
+
+  .heading h1 {
+    font-size: 22px;
+  }
+
+  /* Balance card emphasis */
+  .cards .stat:first-child {
+    padding: 14px 14px;
+    border-color: #d6dcf0;
+  }
+
+  .cards .stat:first-child b {
+    font-size: 24px;
+    letter-spacing: -0.8px;
+  }
+
+  /* Risk & limit focus panel emphasis */
+  .focus {
+    padding: 16px 14px;
+    border-radius: 16px;
+  }
+
+  .focus .money {
+    font-size: 28px;
+    letter-spacing: -0.9px;
+  }
+
+  .focus .risk-state {
+    font-size: 13px;
+    padding: 5px 10px;
+  }
+
+  /* Upcoming payments & lists readable and touch-friendly */
+  .item {
+    min-height: 48px;
+    padding: 11px 0;
+  }
+
+  #side nav button {
+    font-size: 10.5px;
+    min-height: 44px;
+  }
+}
+
+/* Respect reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .btn:active:not(:disabled),
+  .stat:active:not(:disabled),
+  .compare button:active:not(:disabled),
+  nav button:active:not(:disabled),
+  #mini-account button:active:not(:disabled),
+  #mini-auth button:active:not(:disabled) {
+    transform: none !important;
+  }
+}
+
+/* Preserve clean print output for #sheet */
+@media print {
+  #mini-account,
+  #mini-auth {
+    display: none !important;
+  }
+}
+</style>
+</head>
+<body class="mini-demo" data-flowio-mini="demo">
+<aside id="side"></aside>
+<div id="mini-account" class="mini-account mini-demo-account" role="status"><strong>Flowio · учебная демо-версия</strong><span>Без входа, сервера и сохранения: изменения исчезнут после закрытия страницы. Загрузка файлов с устройства отключена; доступны только учебные примеры.</span></div>
+<div id="workspace"><header id="top"></header><main id="view"></main></div>
+<section id="mini-auth" class="mini-auth" hidden></section>
+<dialog id="modal"></dialog><div role="status" id="toast"></div>
+<article id="sheet" aria-label="Сводка для собственника"></article>
+<script>"use strict";
+// Один счёт, суммы в копейках. Списания раньше поступлений того же дня.
+function forecast({currency,opening,reserve,purchase,events}) {
+  function money(n) {
+    if(!Number.isSafeInteger(n)) throw new RangeError('Нужна целая сумма в копейках в безопасном диапазоне');
+    return n;
+  }
+  if(currency!=='RUB'||[opening,reserve,purchase].some(v=>money(v)<0)||!Array.isArray(events)) throw new TypeError('Проверьте исходные данные');
+  const seen=new Set();
+  for(const e of events) {
+    if(typeof e.id!=='string'||!e.id.trim()||seen.has(e.id)||!Number.isInteger(e.day)||e.day<1||e.day>91||money(e.amount)===0) throw new Error('Ошибка события или повтор ID');
+    seen.add(e.id);
+  }
+  let balance=opening, minimum=opening, breach=null, negative=null;
+  const trace=[];
+  function record(day,id) {
+    const after=money(balance-purchase);
+    minimum=Math.min(minimum,balance);
+    if(after<reserve) breach??=day;
+    if(after<0) negative??=day;
+    trace.push({id,day,after});
+  }
+  record(0,null);
+  for(const e of [...events].sort((a,b)=>a.day-b.day||Math.sign(a.amount)-Math.sign(b.amount))){
+    balance=money(balance+e.amount);
+    record(e.day,e.id);
+  }
+  const limit = minimum <= reserve ? 0 : money(minimum - reserve);
+  return {limit,minimumAfter:money(minimum-purchase),breach,negative,trace};
+}
+
+// Русские рубли на входе, целые копейки на выходе. Все поля — данные, без исполнения.
+function ldFail(line, message) {
+  throw new Error('Строка ' + line + '. ' + message);
+}
+
+function ldMoney(value, line) {
+  const digits = /^([+-]?)(\d+)(?:[.,](\d{1,2}))?$/.exec(value);
+  if (!digits) ldFail(line, 'Укажите сумму в рублях с точностью до копейки.');
+  const raw = digits[2] + (digits[3] || '').padEnd(2, '0');
+  const cents = Number(raw);
+  if (!Number.isSafeInteger(cents) || !cents) ldFail(line, 'Сумма равна нулю или слишком велика.');
+  return digits[1] === '-' ? -cents : cents;
+}
+
+function ldDate(value, line) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) ||
+      !Number.isFinite(Date.parse(value)) ||
+      new Date(value).toISOString().slice(0, 10) !== value) {
+    ldFail(line, 'Проверьте дату операции.');
+  }
+  return value;
+}
+
+// Поддерживаем кавычки, удвоенные кавычки и многострочные назначения.
+function ldCsv(text) {
+  const rows = [];
+  let width = 0, start = 1, line = 1, record = [], value = '', mode = 'plain';
+  function finish() {
+    if (record.length === 1 && !record[0]) return;
+    if (!width) {
+      if (!/^id;date;party;memo;amount(;category)?$/.test(record.join(';')) ||
+          ![5, 6].includes(record.length) || record.some(field => field.includes(';'))) {
+        ldFail(start, 'Нужен заголовок id;date;party;memo;amount;category. Последний столбец необязателен.');
+      }
+      width = record.length;
+      return;
+    }
+    if (record.length !== width) ldFail(start, 'Число полей отличается от заголовка.');
+    const [id, date, party, memo, amount, category = ''] = record;
+    if (!id || !party) ldFail(start, 'Заполните ID и контрагента.');
+    rows.push({id, date: ldDate(date, start), party, memo, amount: ldMoney(amount, start), category});
+  }
+  for (let i = 0; i <= text.length; i++) {
+    const ch = text[i] ?? '\n';
+    if (mode === 'quoted') {
+      if (ch === '"') {
+        if (text[i + 1] === '"') { value += '"'; i++; }
+        else mode = 'closed';
+      } else {
+        value += ch;
+        if (ch === '\n') line++;
+      }
+    } else if (ch === ';' || ch === '\n') {
+      record.push(value.trim());
+      value = '';
+      mode = 'plain';
+      if (ch === '\n') {
+        finish();
+        record = [];
+        start = ++line;
+      }
+    } else if (mode === 'closed') ldFail(line, 'После закрывающей кавычки нужен разделитель.');
+    else if (ch === '"') {
+      if (value) ldFail(line, 'Кавычка внутри поля должна быть удвоена в кавычках.');
+      mode = 'quoted';
+    } else value += ch;
+  }
+  if (mode === 'quoted') ldFail(start, 'Поле в кавычках не закрыто.');
+  if (!rows.length) ldFail(1, 'Нет операций для импорта.');
+  return rows;
+}
+
+function ldDocument(doc, account, start) {
+  function field(key) {
+    const value = doc.get(key)?.value;
+    if (!value) ldFail(doc.get(key)?.line ?? start, 'Отсутствует поле «' + key + '».');
+    return value;
+  }
+  const from = field('ПлательщикСчет'), to = field('ПолучательСчет');
+  if ((from === account) === (to === account)) ldFail(start, 'У операции должна быть одна сторона с выбранным счётом.');
+  const incoming = to === account;
+  const key = incoming ? 'Плательщик' : 'Получатель';
+  const party = doc.get(key + '1')?.value || field(key);
+  const dateText = field('Дата');
+  const dateLine = doc.get('Дата').line;
+  if (!/^\d{2}\.\d{2}\.\d{4}$/.test(dateText)) ldFail(dateLine, 'Ожидается дата ДД.ММ.ГГГГ.');
+  const date = ldDate(dateText.split('.').reverse().join('-'), dateLine);
+  const amount = ldMoney(field('Сумма'), doc.get('Сумма').line);
+  if (amount < 0) ldFail(doc.get('Сумма').line, 'Направление определяется по счёту. Укажите положительную сумму.');
+  const memo = doc.get('НазначениеПлатежа')?.value || field('НазначениеПлатежа1');
+  // Сумма и назначение не входят в ID, чтобы их изменение вызвало конфликт.
+  const id = '1C:' + [account, from, to, date, field('Номер')].map(encodeURIComponent).join(':');
+  return {id, date, party, memo, amount: incoming ? amount : -amount, category: ''};
+}
+
+function ldTxt(text) {
+  const rows = [];
+  const lines = text.split('\n');
+  let account = '', doc = null, start = 0, section = false, ended = false;
+  for (let i = 1; i < lines.length; i++) {
+    const line = i + 1, raw = lines[i].trim();
+    if (!raw) continue;
+    if (ended) ldFail(line, 'Найдены данные после конца файла.');
+    if (raw === 'КонецФайла') {
+      if (doc || section) ldFail(line, 'Перед концом файла не закрыта секция.');
+      ended = true;
+      continue;
+    }
+    if (raw === 'СекцияРасчСчет') {
+      if (doc || section) ldFail(line, 'Не закрыта предыдущая секция.');
+      section = true;
+      continue;
+    }
+    if (raw === 'КонецРасчСчет') {
+      if (!section) ldFail(line, 'Нет начала секции счёта.');
+      section = false;
+      continue;
+    }
+    if (raw === 'КонецДокумента') {
+      if (!doc) ldFail(line, 'Нет начала документа.');
+      rows.push(ldDocument(doc, account, start));
+      doc = null;
+      continue;
+    }
+    const eq = raw.indexOf('=');
+    if (eq < 1) ldFail(line, 'Ожидается поле формата 1С.');
+    const key = raw.slice(0, eq).trim(), value = raw.slice(eq + 1).trim();
+    if (key === 'СекцияДокумент') {
+      if (!value || doc || section) ldFail(line, 'Проверьте начало документа и конец предыдущей секции.');
+      if (!account) ldFail(line, 'В заголовке нужен РасчСчет.');
+      doc = new Map();
+      start = line;
+    } else if (key === 'РасчСчет') {
+      if (!value || (account && account !== value)) ldFail(line, 'Выписка должна содержать один счёт.');
+      account = value;
+    } else if (doc) {
+      if (doc.has(key)) ldFail(line, 'Поле документа указано дважды.');
+      doc.set(key, {value, line});
+    } else if (/^(Сумма|Номер|Дата|ПлательщикСчет|ПолучательСчет|НазначениеПлатежа)$/.test(key)) {
+      ldFail(line, 'Данные операции вне документа.');
+    }
+  }
+  if (!ended) ldFail(lines.length, 'Выписка оборвана, нет отметки КонецФайла.');
+  if (!rows.length) ldFail(1, 'Нет операций для импорта.');
+  return rows;
+}
+
+function parseStatement(text) {
+  if (typeof text !== 'string') ldFail(1, 'Ожидается текст выписки.');
+  const normalized = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+  const invalid = normalized.search(/[\uFFFD\u0000]/);
+  if (invalid >= 0) ldFail(normalized.slice(0, invalid).split('\n').length, 'Проверьте кодировку файла.');
+  return /^1CClientBankExchange[ \t]*(?:\n|$)/.test(normalized) ? ldTxt(normalized) : ldCsv(normalized);
+}
+
+// Два прохода исключают из fresh все строки спорного ID независимо от порядка.
+function previewImport(existing, rows) {
+  const seen = new Map(), disputed = new Set();
+  function compare(row) {
+    const prior = seen.get(row.id);
+    if (!prior) seen.set(row.id, row);
+    else if (prior.date !== row.date || prior.amount !== row.amount ||
+             prior.party !== row.party || prior.memo !== row.memo) disputed.add(row.id);
+  }
+  existing.forEach(compare);
+  rows.forEach(compare);
+  const used = new Set(existing.map(row => row.id));
+  const fresh = [], duplicates = [], conflicts = [];
+  for (const row of rows) {
+    if (disputed.has(row.id)) conflicts.push(row);
+    else if (used.has(row.id)) duplicates.push(row);
+    else { fresh.push(row); used.add(row.id); }
+  }
+  return {fresh, duplicates, conflicts};
+}
+
+// The file contains only inputs. Balances, limits and history views are rebuilt.
+const scenarioBytes = 4194304
+// A match is a review hint only. The signed amount distinguishes payouts from refunds.
+function possibleDuplicates(rows,distinct=[]){
+  const groups=new Map()
+  for(const row of rows){
+    const party=row.party.normalize('NFC').trim().replace(/\s+/gu,' ').toLowerCase()
+    const key=JSON.stringify([row.date,row.amount,party])
+    if(!groups.has(key))groups.set(key,new Map())
+    groups.get(key).set(row.id,row)
+  }
+  const reviewed=new Set(distinct.map(ids=>JSON.stringify([...ids].sort())))
+  const matches=[]
+  for(const group of groups.values()){
+    if(group.size<2)continue
+    const ids=[...group.keys()].sort()
+    const key=JSON.stringify(ids)
+    matches.push({ids,key,rows:[...group.values()],reviewed:reviewed.has(key)})
+  }
+  return matches
+}
+// Keep the original plan unchanged, including the buyer's amount and date.
+function comparePlans(plan,opening,calculate){
+  const hasBuyer=plan.events.some(e=>e.id==='sales')
+  const modes=hasBuyer?['ontime','delay','absent']:['ontime']
+  return Object.fromEntries(modes.map(mode=>{
+    const events=plan.events.filter(e=>mode!=='absent'||e.id!=='sales')
+      .map(e=>mode==='delay'&&e.id==='sales'?{...e,day:e.day+14}:e)
+    const result=opening<0?null:calculate({...plan,opening,events})
+    return [mode,{events,result}]
+  }))
+}
+function scenarioCheck(ok,detail){
+  if(!ok) throw new Error('Сценарий не загружен. '+detail)
+}
+function scenarioShape(record,fields){
+  const keys=fields.split(' ')
+  scenarioCheck(record && typeof record==='object' && !Array.isArray(record) &&
+    Object.keys(record).length===keys.length && keys.every(k=>Object.hasOwn(record,k)),
+    'Проверьте набор полей в JSON.')
+}
+function scenarioString(value,max,blank=false){
+  scenarioCheck(typeof value==='string' && value.length<=max && (blank||value.trim()) &&
+    !/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(value),'Некорректное текстовое поле.')
+}
+function scenarioMoney(value,positiveOrZero=false){
+  scenarioCheck(Number.isSafeInteger(value)&&(positiveOrZero?value>=0:value!==0),'Некорректная сумма в копейках.')
+}
+function scenarioId(id,seen){
+  scenarioString(id,512)
+  scenarioCheck(id===id.trim()&&!seen.has(id),'Некорректный или повторяющийся ID.')
+  seen.add(id)
+}
+function readScenario(text,dataset,defaults,validate){
+  scenarioCheck(typeof text==='string'&&new TextEncoder().encode(text).length<=scenarioBytes,'Максимум 4 МБ.')
+  let file
+  try{file=JSON.parse(text.replace(/^\uFEFF/,''))}catch{throw new Error('Не удалось прочитать JSON. Проверьте файл.')}
+  scenarioShape(file,'format version data')
+  scenarioCheck(file.format==='flowio-next-lumen-20261216'&&[1,2,3].includes(file.version),'Нужен файл Flowio Next версии 1–3.')
+  const data=file.data
+  scenarioShape(data,file.version===3?'rows plan delay log bank distinct':'rows plan delay log bank')
+  const {rows,plan,delay,log,bank}=data
+  scenarioCheck(Array.isArray(rows)&&rows.length>=dataset.rows.length&&rows.length<=1500,'Проверьте число операций.')
+  const ids=new Set()
+  rows.forEach((row,i)=>{
+    scenarioShape(row,'id date party memo amount category source')
+    scenarioId(row.id,ids)
+    scenarioString(row.date,10)
+    scenarioCheck(/^2026-12-(0[1-9]|1[0-6])$/.test(row.date),'Операция вне учебного периода.')
+    scenarioMoney(row.amount)
+    scenarioString(row.party,512)
+    scenarioString(row.memo,8192,true)
+    scenarioString(row.category,256)
+    scenarioString(row.source,512)
+    if(i<dataset.rows.length){
+      scenarioCheck(['id','date','party','memo','amount'].every(k=>dataset.rows[i][k]===row[k])&&row.source==='Учебный реестр','Исходные операции отличаются от учебного реестра.')
+    }
+  })
+  if(file.version===3){
+    const marks=data.distinct
+    scenarioCheck(Array.isArray(marks)&&marks.length<=Math.floor(rows.length/2),'Проверьте число отметок сверки.')
+    const available=new Set(possibleDuplicates(rows).map(g=>g.key))
+    for(const group of marks){
+      scenarioCheck(Array.isArray(group)&&group.length>=2&&group.length<=rows.length,'Ошибка группы сверки.')
+      group.forEach(id=>scenarioString(id,512))
+      scenarioCheck(available.delete(JSON.stringify([...group].sort())),'Отметка сверки не соответствует группе операций.')
+    }
+  }
+  scenarioShape(plan,'currency opening reserve purchase events')
+  const validMode=(typeof delay==='boolean'&&file.version!==2)||(delay==='absent'&&file.version!==1)
+  scenarioCheck(plan.currency==='RUB'&&plan.opening===defaults.opening&&validMode,'Проверьте валюту и параметры плана.')
+  scenarioMoney(plan.purchase,true)
+  scenarioMoney(plan.reserve,true)
+  scenarioCheck(Array.isArray(plan.events)&&plan.events.length<=500,'Допустимо до 500 событий.')
+  const events=new Set()
+  for(const e of plan.events){
+    scenarioShape(e,'id label amount day')
+    scenarioId(e.id,events)
+    scenarioString(e.label,100)
+    scenarioMoney(e.amount)
+    scenarioCheck(Number.isInteger(e.day)&&e.day>=1&&e.day<=91,'Проверьте дни событий.')
+    if(e.id==='sales')scenarioCheck(e.amount>0&&e.day<=77,'Проверьте сумму и срок поступления покупателя.')
+  }
+  scenarioCheck(!delay||events.has('sales'),'Нет поступления для задержки.')
+  scenarioCheck(Array.isArray(log)&&log.length<=5000,'Проверьте журнал.')
+  log.forEach(line=>scenarioString(line,2048))
+  scenarioString(bank,100,true)
+  const raw=bank.trim().replaceAll(' ','').replace(',','.')
+  if(raw)scenarioCheck(/^\d+(?:\.\d{1,2})?$/.test(raw)&&Number.isSafeInteger(Number(raw.split('.')[0]+(raw.split('.')[1]||'').padEnd(2,'0'))),'Проверьте остаток по выписке.')
+  validate(data)
+  return data
+}
+function writeScenario(data,dataset,defaults,validate){
+  const version=Object.hasOwn(data,'distinct')?3:data.delay==='absent'?2:1
+  const json=JSON.stringify({format:'flowio-next-lumen-20261216',version,data:{bank:'',...data}})
+  readScenario(json,dataset,defaults,validate)
+  return json
+}
+
+const seed={"opening":44000000,"rows":[{"id":"TX-001","date":"2026-12-01","party":"Студия «Линия»","memo":"Светильники «Орбита», заказ 217","amount":18000000,"category":"Продажи"},{"id":"TX-002","date":"2026-12-01","party":"Парк «Фабрика»","memo":"Аренда цеха за декабрь","amount":-12400000,"category":"Аренда"},{"id":"TX-003","date":"2026-12-01","party":"Диод-М","memo":"Драйверы для светодиодных модулей","amount":-4180000,"category":"Материалы"},{"id":"TX-004","date":"2026-12-02","party":"Мастерская «Искра»","memo":"Порошковая окраска корпусов","amount":-2480000,"category":"Услуги"},{"id":"TX-005","date":"2026-12-02","party":"Бюро «Модуль»","memo":"Настенные бра, заказ 218","amount":9650000,"category":"Продажи"},{"id":"TX-006","date":"2026-12-03","party":"Профиль-Плюс","memo":"Алюминиевый профиль 40 × 20","amount":-8515000,"category":"Материалы"},{"id":"TX-007","date":"2026-12-03","party":"Курьер «Пульс»","memo":"Доставка бра заказчику","amount":-385000,"category":"Логистика"},{"id":"TX-008","date":"2026-12-03","party":"Люмен · производство","memo":"Доплата по нарядам за ноябрь","amount":-4250000,"category":"Зарплата"},{"id":"TX-009","date":"2026-12-04","party":"Отель «Клён»","memo":"Аванс за 80 подвесов","amount":24000000,"category":"Продажи"},{"id":"TX-010","date":"2026-12-04","party":"Люмен · офис","memo":"Расчёт за ноябрь","amount":-11500000,"category":"Зарплата"},{"id":"TX-011","date":"2026-12-04","party":"Стеклоформа","memo":"Опаловые рассеиватели","amount":-5240000,"category":"Материалы"},{"id":"TX-012","date":"2026-12-05","party":"Витрина «Север»","memo":"Серия настольных ламп","amount":7320000,"category":"Продажи"},{"id":"TX-013","date":"2026-12-05","party":"ТК «Своя дорога»","memo":"Перевозка комплектующих","amount":-1220000,"category":"Логистика"},{"id":"TX-014","date":"2026-12-06","party":"Упаковка «Лист»","memo":"Вкладыши и коробки для ламп","amount":-1920000,"category":"Материалы"},{"id":"TX-015","date":"2026-12-06","party":"Салон «Точка света»","memo":"Торшеры «Ритм», заказ 214","amount":7800000,"category":"Продажи"},{"id":"TX-016","date":"2026-12-07","party":"ФНС · учебный счёт","memo":"Пополнение единого налогового счёта","amount":-10500000,"category":"Налоги"},{"id":"TX-017","date":"2026-12-07","party":"Парк «Фабрика»","memo":"Аренда склада за декабрь","amount":-4350000,"category":"Аренда"},{"id":"TX-018","date":"2026-12-08","party":"Бюро «Модуль»","memo":"Трековая система, заказ 223","amount":15800000,"category":"Продажи"},{"id":"TX-019","date":"2026-12-08","party":"Электроконтур","memo":"Кабель и клеммы для партии 223","amount":-3785000,"category":"Материалы"},{"id":"TX-020","date":"2026-12-08","party":"Студия «Ось»","memo":"Платёж по счёту 405","amount":-1825000,"category":"Без статьи"},{"id":"TX-021","date":"2026-12-09","party":"Диод-М","memo":"Светодиодные ленты 24 В","amount":-6890000,"category":"Материалы"},{"id":"TX-022","date":"2026-12-09","party":"Бюро «Кадр»","memo":"Фотосъёмка новой коллекции","amount":-2200000,"category":"Услуги"},{"id":"TX-023","date":"2026-12-10","party":"Кафе «Глина»","memo":"Световые панели, заказ 216","amount":27600000,"category":"Продажи"},{"id":"TX-024","date":"2026-12-10","party":"Люмен · производство","memo":"Окончательный расчёт за ноябрь","amount":-29850000,"category":"Зарплата"},{"id":"TX-025","date":"2026-12-10","party":"ТК «Своя дорога»","memo":"Доставка панелей, заказ 216","amount":-1470000,"category":"Логистика"},{"id":"TX-026","date":"2026-12-11","party":"Стеклоформа","memo":"Стеклянные плафоны серии «Ритм»","amount":-5110000,"category":"Материалы"},{"id":"TX-027","date":"2026-12-11","party":"Студия «Линия»","memo":"Оплата второй партии светильников","amount":12800000,"category":"Продажи"},{"id":"TX-028","date":"2026-12-12","party":"Сборка «Шаг»","memo":"Монтаж панелей в кафе","amount":-3550000,"category":"Услуги"},{"id":"TX-029","date":"2026-12-12","party":"Курьер «Пульс»","memo":"Отправка образцов в шоурум","amount":-295000,"category":"Логистика"},{"id":"TX-030","date":"2026-12-13","party":"Витрина «Север»","memo":"Доплата за индивидуальные плафоны","amount":4850000,"category":"Продажи"},{"id":"TX-031","date":"2026-12-14","party":"Профиль-Плюс","memo":"Крепёж и фурнитура","amount":-4170000,"category":"Материалы"},{"id":"TX-032","date":"2026-12-14","party":"ФНС · учебный счёт","memo":"Пополнение ЕНС для уплаты взносов","amount":-8560000,"category":"Налоги"},{"id":"TX-033","date":"2026-12-14","party":"Отель «Клён»","memo":"Окончательная оплата за 80 подвесов","amount":24000000,"category":"Продажи"},{"id":"TX-034","date":"2026-12-15","party":"Парк «Фабрика»","memo":"Обслуживание вентиляции","amount":-1650000,"category":"Услуги"},{"id":"TX-035","date":"2026-12-15","party":"Салон «Точка света»","memo":"Лампы для витрины","amount":8320000,"category":"Продажи"},{"id":"TX-036","date":"2026-12-15","party":"Люмен · производство","memo":"Премия за выполнение заказа","amount":-6800000,"category":"Зарплата"},{"id":"TX-037","date":"2026-12-16","party":"Лофт «Маяк»","memo":"Аванс за освещение двух залов","amount":18500000,"category":"Продажи"},{"id":"TX-038","date":"2026-12-16","party":"Диод-М","memo":"Модули для серии «Спектр»","amount":-7435000,"category":"Материалы"},{"id":"TX-039","date":"2026-12-16","party":"Мастерская «Круг»","memo":"Счёт 518 от 15 декабря","amount":-1250000,"category":"Без статьи"},{"id":"TX-040","date":"2026-12-16","party":"ТК «Своя дорога»","memo":"Доставка подвесов в отель","amount":-860000,"category":"Логистика"}]}, base={"currency":"RUB","opening":70000000,"reserve":10000000,"purchase":30000000,"events":[{"id":"sales","day":5,"amount":40000000,"label":"Покупатель"},{"id":"payroll","day":7,"amount":-35000000,"label":"Зарплата"},{"id":"tax","day":14,"amount":-18000000,"label":"Налоги"}]}, csvDemo="id;date;party;memo;amount;category\nTX-040;2026-12-16;ТК «Своя дорога»;Доставка подвесов в отель;-8600,00;Логистика\nTX-041;2026-12-16;Студия «Ось»;Оплата настольных ламп;+52500,00;Продажи\nTX-042;2026-12-16;Упаковка «Лист»;Упаковка для заказа 225;-7500,50;Материалы\n", txtDemo="1CClientBankExchange\nВерсияФормата=1.03\nКодировка=UTF-8\nОтправитель=Учебный банк\nДатаНачала=16.12.2026\nДатаКонца=16.12.2026\nРасчСчет=00000000000000000001\nСекцияДокумент=Платежное поручение\nНомер=901\nДата=16.12.2026\nСумма=15000.00\nПлательщикСчет=00000000000000000001\nПлательщик1=Люмен\nДатаСписано=16.12.2026\nПолучательСчет=00000000000000000002\nПолучатель1=Мастерская «Искра»\nНазначениеПлатежа=Гравировка на алюминиевых корпусах\nКонецДокумента\nКонецФайла\n";
+const $=id=>document.getElementById(id)
+const escape=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c])
+const fmt=(v,signed=false)=> (v<0?'−':signed&&v>0?'+':'')+Math.floor(Math.abs(v)/100).toLocaleString('ru-RU')+(v%100?','+String(Math.abs(v)%100).padStart(2,'0'):'')+' ₽'
+const rub=v=>String(v/100).replace('.',',')
+const check=v=>{if(!Number.isSafeInteger(v))throw Error('Сумма выходит за допустимый диапазон');return v}
+function amount(v){
+ const raw=String(v).trim().replaceAll(' ','')
+ if(!/^\d+([,.]\d{1,2})?$/.test(raw))throw Error('Укажите сумму в рублях с точностью до копейки.')
+ const [n,f='']=raw.split(/[,.]/)
+ return check(Number(n+f.padEnd(2,'0')))
+}
+const sum=rows=>rows.reduce((a,r)=>check(a+r.amount),0)
+const iso=n=>new Date(Date.UTC(2026,11,16+n)).toISOString().slice(0,10)
+const date=s=>new Date(s+'T00:00:00Z').toLocaleDateString('ru-RU',{day:'numeric',month:'short',timeZone:'UTC'}).replace('.','')
+const paths={
+ home:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+ list:'M3 7h18l-4-4M21 17H3l4 4',calendar:'M3 5h18v16H3z M7 3v4m10-4v4M3 10h18 M7 14h2m4 0h3M7 17h2',
+ report:'M4 21V11h3v10zM11 21V3h3v18zM18 21V8h3v13z',audit:'M15 15l6 6M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M7 10l2 2 4-4',
+ help:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M9 9a3 3 0 1 1 4 3l-1 1v1m0 3h.01',
+ upload:'M12 16V3M7 8l5-5 5 5M3 15v5h18v-5',down:'M12 3v13m-5-5 5 5 5-5M3 17v4h18v-4',plus:'M12 4v16M4 12h16',
+ cash:'M20 8H5a2 2 0 0 1 0-4h13v4M3 6v12q0 2 2 2h15V8m0 4h-6v4h6',in:'M19 5 5 19M5 7v12h12',out:'M5 19 19 5M7 5h12v12',
+ right:'M5 12h14m-6-6 6 6-6 6',reset:'M4 10a8 8 0 1 1 1 7M4 4v6h6',x:'M6 6l12 12M18 6 6 18',light:'M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zM10 21h4'
+}
+const icon=(n,z=18)=>`<svg width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[n]}"/></svg>`
+const btn=(a,t,i,cls='btn')=>`<button type="button" class="${cls}" data-act="${a}">${i?icon(i,16):''}${t}</button>`
+const mark=`<svg width="32" height="32" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#554be4"/><path stroke="white" d="M8 25C18 25 14 10 25 10M13 29C23 29 19 15 29 15" stroke-width="3.4" stroke-linecap="round"/><circle cx="10" cy="12" r="3" fill="#a7f2d3"/></svg>`
+const pages={home:'Обзор',list:'Операции',calendar:'Календарь',report:'Отчёты',audit:'Сверка'}
+const cats=['Продажи','Материалы','Зарплата','Налоги','Аренда','Логистика','Услуги','Прочее','Без статьи']
+let state,tab='home',q='',cat='',dir='',chartMode='past',undo=null,preview=null,noticeTimer
+function init(){state={rows:seed.rows.map(r=>({...r,source:'Учебный реестр'})),plan:structuredClone(base),delay:false,log:[]};undo=null;q=cat=dir='';chartMode='past'}
+function snapshot(s=state){
+ const income=sum(s.rows.filter(r=>r.amount>0)),spent=sum(s.rows.filter(r=>r.amount<0)),opening=check(seed.opening+sum(s.rows))
+ check(seed.opening+income)
+ check(income-spent)
+ const variants=comparePlans(s.plan,opening,forecast)
+ const mode=s.delay==='absent'?'absent':s.delay?'delay':'ontime'
+ const {events,result}=variants[mode]
+ const matches=possibleDuplicates(s.rows,s.distinct)
+ const pendingMatches=matches.filter(g=>!g.reviewed)
+ return {income,spent,opening,events,result,mode,variants,matches,pendingMatches,unknown:s.rows.filter(r=>r.category==='Без статьи')}
+}
+const note=t=>{clearTimeout(noticeTimer);$('toast').textContent=t;noticeTimer=setTimeout(()=>$('toast').textContent='',3500)}
+function commit(message,change){
+ const next=structuredClone(state);change(next);const d=snapshot(next)
+ // A new ID in a reviewed group requires a fresh decision on the expanded group.
+ if(next.distinct)next.distinct=d.matches.filter(g=>g.reviewed).map(g=>g.ids)
+ next.log.unshift(message);undo=state;state=next;closeDialog();render();note(message)
+}
+function go(page){tab=page;q=cat=dir='';window.scrollTo(0,0);render()}
+function head(title,sub,buttons=''){return `<div class="between heading"><div><h1>${title}</h1><p class="muted">${sub}</p></div><div class="tools">${buttons}</div></div>`}
+function stat(k,title,value,info,action){
+ return `<button class="stat" data-act="${action}"><span class="label"><span class="icon ${k}">${icon(k)}</span>${title}</span><span class="jump">${icon('out',15)}</span><b>${fmt(value)}</b><small>${info}</small></button>`
+}
+const actions=()=>btn('import','Импорт','upload')+btn('new','Операция','plus','btn primary')
+function stats(d){return `<div class="cards">${stat('cash','Деньги на счёте',d.opening,'На 16 декабря 2026','all')}${stat('in','Поступления',d.income,'За 1–16 декабря','income')}${stat('out','Расходы',-d.spent,'За 1–16 декабря','spent')}</div>`}
+const modeNames={ontime:'Вовремя',delay:'Задержка +14 дней',absent:'Без поступления покупателя'}
+function switcher(d,sales){
+ const buttons=Object.entries(d.variants).map(([mode,v])=>
+  `<button type="button" data-act="${mode}" aria-pressed="${mode===d.mode}"><span>${modeNames[mode]}</span><b>${v.result?fmt(v.result.limit):'—'}</b></button>`
+ ).join('')
+ const explanation=d.mode==='absent'
+  ?`«${escape(sales.label)}» · ${fmt(sales.amount)} исключены из прогноза на 91 день. Остальные события сохранены.`
+  :`«${escape(sales.label)}» · ${fmt(sales.amount)} ожидаем ${date(iso(sales.day+(d.mode==='delay'?14:0)))}.`
+ return `<div class="compare" role="group" aria-label="Сравнение лимитов">${buttons}</div><p class="variant-note">${explanation}</p>`
+}
+function focus(d){
+ const r=d.result, risk=!r||r.breach!==null, sales=state.plan.events.find(e=>e.id==='sales')
+ const cause=r?.trace.find(t=>t.after<(r.negative===null?state.plan.reserve:0))
+ const event=cause?.id?d.events.find(e=>e.id===cause.id):null
+ const why=!cause?'':event?'Порог пересекает платёж «'+escape(event.label)+'» на '+fmt(-event.amount)+'.':d.opening<state.plan.reserve?'Уже на начало дня остаток ниже резерва.':'Причина — закупка сегодня.'
+ return `<div class="panel focus ${risk?'risk':''}"><div class="between"><span class="label"><i class="dot"></i> Лимит платежа сегодня</span>${icon('calendar')}</div>
+ <strong class="money" aria-live="polite" id="limit">${r?fmt(r.limit):'—'}</strong><div id="risk-state" class="risk-state" role="status">${!r?"Отрицательный остаток":r.negative!==null?"Минус с "+date(iso(r.negative)):risk?"Ниже резерва с "+date(iso(r.breach)):"Резерв сохраняется"}</div><small>Горизонт 13 недель · резерв ${fmt(state.plan.reserve)}</small>
+ ${sales?switcher(d,sales):'<p>Поступление покупателя удалено</p>'}
+ ${r?`<p>К концу 13-й недели · <b>${fmt(r.trace.at(-1).after)}</b></p>`:''}
+ <p>${!r?'Счёт в минусе. Проверьте полноту выписки.':`После закупки на ${fmt(state.plan.purchase)} минимум составит <b>${fmt(r.minimumAfter)}</b>. `+(r.negative!==null&&r.breach!==r.negative?'Ниже резерва с '+date(iso(r.breach))+'.':'')}</p>
+ ${why?'<p class="cause">'+why+'</p>':''}
+ ${tab==='home'?btn('calendar','Открыть календарь  →'):btn('editplan','Изменить закупку и резерв')}</div>`
+}
+function plot(d,future){
+ const vals=[],labels=[]
+ if(future&&d.result){
+   let bal=d.result.trace[0].after;vals.push(bal);labels.push(date(iso(0)))
+   for(let w=1;w<=13;w++){
+    let low=bal
+    for(const t of d.result.trace)if(t.day>(w-1)*7&&t.day<=w*7){bal=t.after;low=Math.min(low,bal)}
+    vals.push(low);labels.push(date(iso(w*7)))
+   }
+ }else if(!future){
+   let b=seed.opening
+   for(let i=-15;i<=0;i++){b=check(b+sum(state.rows.filter(r=>r.date===iso(i))));vals.push(b);labels.push(date(iso(i)))}
+ }else return '<p>Расчёт недоступен при отрицательном остатке.</p>'
+ const reserve=future?state.plan.reserve:0, max=Math.max(100,...vals,reserve), min=Math.min(0,...vals)
+ const step=10**Math.floor(Math.log10((max-min)/4)),interval=Math.ceil((max-min)/4/step)*step
+ const low=Math.floor(min/interval)*interval,high=Math.ceil(max/interval)*interval
+ const x=i=>64+530*i/(vals.length-1),y=n=>18+180*(high-n)/(high-low)
+ let grid='',ticks='',circles=''
+ for(let n=low;n<=high;n+=interval){
+  let label=Math.abs(n)>=1e8?+(n/1e8).toFixed(2)+' млн':Math.abs(n)>=1e5?+(n/1e5).toFixed(2)+' тыс.':n/100
+  grid+=`<text x="55" y="${y(n)+4}" text-anchor="end">${label}</text><path d="M64 ${y(n)}H594" stroke="${n?'#e5e9f1':'#a6afc4'}" stroke-dasharray="${n?'4 4':'0'}"/>`
+ }
+ vals.forEach((v,i)=>{
+  if(i%3===0&&i<vals.length-2||i===vals.length-1)ticks+=`<text x="${x(i)}" y="224" text-anchor="middle">${labels[i]}</text>`
+  circles+=`<circle cx="${x(i)}" cy="${y(v)}" r="${i===vals.length-1?5:3.5}" fill="${v<0?'#d33d5d':'#574cee'}" stroke="white" stroke-width="2"/>
+  <rect data-tip="${labels[i]} · ${fmt(v)}" data-pos="${x(i)/624*100}" x="${x(i)-16}" y="5" width="32" height="196" tabindex="0" aria-label="${labels[i]} ${fmt(v)}" fill="transparent"/>`
+ })
+ const line=vals.map((v,i)=>(i?'L':'M')+x(i)+' '+y(v)).join(' ')
+ return `<div class="chart"><svg viewBox="0 0 624 234" font-family="Segoe UI,Arial" font-size="12" fill="#687992" aria-label="Остаток в рублях"><defs><linearGradient id="fade" x2="0" y2="1"><stop stop-color="#7264ff" stop-opacity=".26"/><stop offset="1" stop-color="#7264ff" stop-opacity=".01"/></linearGradient></defs>${grid}${ticks}
+ <path d="${line} L594 198H64Z" fill="url(#fade)"/><path d="${line}" stroke="#574cee" stroke-width="3.5" stroke-linejoin="round" fill="none"/>
+ ${future?`<path d="M64 ${y(reserve)}H594" stroke="#d37b27" stroke-width="2" stroke-dasharray="6 5"/>`:''}${circles}</svg><div class="tip"></div></div>
+ <div class="wrap legend"><span><i class="dot" style="color:#574cee"></i> ${future?'Минимум за неделю · дата конца недели':'Остаток на конец дня'}</span>${future?'<span><i class="dot" style="color:#d37b27"></i> Резерв</span>':'<span>Начало месяца · '+fmt(seed.opening)+'</span>'}</div>`
+}
+function transactions(rows){
+ return rows.map(({r,i})=>`<button class="item" data-act="row:${i}"><span class="icon ${r.amount>0?'in':'out'}">${icon(r.amount>0?'in':'out')}</span><span class="flex"><b>${escape(r.party)}</b><small>${escape(r.memo||r.category)}</small></span><span class="meta">${escape(r.category)}</span><span class="date">${date(r.date)}</span><span class="amount ${r.amount>0?'green':''}">${fmt(r.amount,true)}</span></button>`).join('')||'<p class="muted spaced">Нет подходящих операций.</p>'
+}
+const sorted=()=>state.rows.map((r,i)=>({r,i})).sort((a,b)=>b.r.date.localeCompare(a.r.date)||b.i-a.i)
+function upcoming(d){
+ const buyer=state.plan.events.findIndex(e=>e.id==='sales')
+ const skipped=d.mode==='absent'?btn('event:'+buyer,'Поступление исключено · изменить условия','','link'):''
+ const indexes=new Map(state.plan.events.map((e,i)=>[e.id,i]))
+ return skipped+d.events.map(e=>({e,i:indexes.get(e.id)})).sort((a,b)=>a.e.day-b.e.day||a.e.amount-b.e.amount).map(({e,i})=>`<button data-act="event:${i}" class="item"><span class="flex"><b>${escape(e.label)}</b><small>${date(iso(e.day))} · день ${e.day}${e.id==='sales'&&state.delay?' · с задержкой':''}</small></span><span class="amount ${e.amount>0?'green':''}">${fmt(e.amount,true)}</span></button>`).join('')||'Нет событий'
+}
+function home(d){
+ return head('Обзор финансов','Производство светильников · один рублёвый счёт',actions())+stats(d)+`<div class="split forecast-grid">${focus(d)}<div class="panel"><div class="between stack"><h2>Динамика остатка</h2><div class="switch">${btn('past','Факт','',chartMode==='past'?'on':'')}${btn('future','Прогноз','',chartMode==='future'?'on':'')}</div></div>${plot(d,chartMode==='future')}</div></div>
+ <div class="split"><div class="panel"><div class="between"><h2>Последние операции</h2>${btn('all','Все операции →','','link')}</div>${transactions(sorted().slice(0,5))}</div><div class="panel"><div class="between"><h2>По плану</h2>${btn('calendar','Календарь →','','link')}</div>${upcoming(d)}<div class="hint">${d.unknown.length?`Без статьи · ${d.unknown.length} шт.`:'Все статьи заполнены'}${d.pendingMatches.length?'<br>Возможные дубли · групп '+d.pendingMatches.length:''}<br>${btn('audit','Перейти к сверке →','','link')}</div></div></div>`
+}
+const options=(array,selected)=>array.map(v=>`<option ${selected===v?'selected':''}>${escape(v)}</option>`).join('')
+const categories=()=>[...new Set(cats.concat(state.rows.map(r=>r.category)))]
+function filtered(){return sorted().filter(({r})=>(!cat||r.category===cat)&&(!dir||Math.sign(r.amount)===Number(dir))&&[r.id,r.date,r.memo,r.party,r.category,rub(r.amount)].join(' ').toLowerCase().includes(q.toLowerCase().trim()))}
+function listContent(){
+ const rows=filtered()
+ return `<div class="between spaced"><span class="muted">Найдено ${rows.length} из ${state.rows.length}</span><b>${fmt(sum(rows.map(v=>v.r)),true)}</b>${btn('clear','Очистить фильтры','','link')}</div><div class="list">${transactions(rows)}</div>`
+}
+function list(){
+ return head('Операции','1–16 декабря · нажмите на строку для расшифровки',actions())+`<div class="panel"><div class="filter"><input id="query" aria-label="Поиск по операциям" value="${escape(q)}" placeholder="Контрагент, ID, сумма"><select id="dir" aria-label="Направление"><option value="">Все движения</option><option value="1" ${dir==='1'?'selected':''}>Поступления</option><option value="-1" ${dir==='-1'?'selected':''}>Расходы</option></select><select id="category" aria-label="Статья"><option value="">Все статьи</option>${options(categories(),cat)}</select></div><div id="filtered">${listContent()}</div><div class="spaced">${btn('export','Выгрузить выборку','down')}</div></div>`
+}
+function calendar(d){
+ const r=d.result
+ const trace=r?r.trace.map(t=>`<div class="item"><div class="flex"><b>${escape(t.id===null?'Закупка сегодня':d.events.find(e=>e.id===t.id).label)}</b><small>${date(iso(t.day))} · день ${t.day}</small></div><span class="${t.after<0?'red':t.after<state.plan.reserve?'':'green'}">${fmt(t.after)}</span></div>`).join(''):'Нет расчёта'
+ return head('Платёжный календарь','16 декабря 2026 — 17 марта 2027 · 91 день после закупки',btn('addevent','Событие','plus','btn primary'))+`<div class="split forecast-grid">${focus(d)}<div class="panel"><div class="between"><h2>Прогноз по неделям</h2>${btn('editplan','Закупка '+fmt(state.plan.purchase)+' →','','link')}</div>${plot(d,true)}</div></div>
+ <div class="split"><div class="panel"><div class="between"><h2>Плановые события</h2>${btn('editplan','Изменить условия','','link')}</div>${upcoming(d)}<p class="hint">Нажмите на событие для изменения. В один день расходы идут раньше доходов. На графике учтён остаток на начало каждой недели. Все суммы плановые.</p></div><div class="panel"><h2>Остаток после события</h2><p class="muted">Начало · ${fmt(d.opening)}</p>${trace}</div></div>`
+}
+function printSummary(){
+ const d=snapshot(),r=d.result
+ const day=n=>n===null?'нет':iso(n).split('-').reverse().join('.')
+ const plan=state.plan
+ const buyer=plan.events.find(e=>e.id==='sales')
+ const name=mode=>buyer?modeNames[mode]:'План без покупателя'
+ const row=(label,value)=>`<tr><th scope="row">${label}</th><td>${value}</td></tr>`
+ const figure=v=>v==null?'—':fmt(v)
+ const variants=Object.entries(d.variants).map(([mode,{result:v}])=>
+  `<tr><th scope="row">${mode===d.mode?'✓ ':''}${name(mode)}</th><td>${figure(v?.limit)}</td><td>${figure(v?.minimumAfter)}</td><td>${figure(v?.trace.at(-1).after)}</td></tr>`).join('')
+ let risk='Прогноз недоступен. Расчётный остаток отрицательный. Проверьте выписку и полноту данных.'
+ if(r){
+  const reason=(threshold)=>{
+   const step=r.trace.find(t=>t.after<threshold)
+   if(!step)return 'нет'
+   if(step.id===null)return day(0)+(d.opening<threshold?' · до закупки':' · закупка сегодня')
+   const event=d.events.find(e=>e.id===step.id)
+   const short=Array.from(event.label).slice(0,44).join('')
+   return day(step.day)+' · '+escape(short)+(short===event.label?'':'…')+' · '+fmt(event.amount,true)
+  }
+  risk=r.breach===null
+   ?'Во всех указанных событиях остаток сохраняется на уровне резерва или выше.'
+   :'Впервые ниже резерва — '+reason(plan.reserve)+'. Первый минус — '+reason(0)+'.'
+  if(r.breach!==null&&r.limit===0&&r.minimumAfter+plan.purchase<plan.reserve)
+   risk+=' Даже без новой закупки план нарушает резерв.'
+ }
+ let bank='Контрольный остаток не указан.'
+ if(state.bank?.trim()){
+  try{
+   const diff=check(amount(state.bank)-d.opening)
+   bank=diff?'Выписка минус расчёт — '+fmt(diff,true)+'.':'Остаток совпал с введённой суммой.'
+  }catch{bank='Контрольный остаток требует проверки.'}
+ }
+ const buyerNote=!buyer?'Событие покупателя удалено.':d.mode==='absent'
+  ?'Поступление '+fmt(buyer.amount)+' исключено на все 13 недель.'
+  :'Поступление покупателя '+fmt(buyer.amount)+' ожидается '+day(d.events.find(e=>e.id==='sales').day)+'.'
+ $('sheet').innerHTML=`<h1>Люмен. Сводка для собственника</h1>
+ <p>Flowio Next · учебные данные на 16.12.2026 · один рублёвый счёт</p>
+ <h2>Движение денег за 1–16 декабря 2026 года</h2>
+ <table><tbody>${row('Остаток на начало',fmt(seed.opening))}${row('Поступления',fmt(d.income))}${row('Расходы',fmt(d.spent))}${row('Чистый денежный поток',fmt(d.income+d.spent,true))}${row('Остаток на конец',fmt(d.opening))}</tbody></table>
+ <h2>Закупка 16.12.2026 · ${name(d.mode)}</h2>
+ <p>Платёж поставщику — ${fmt(plan.purchase)}. Резерв — ${fmt(plan.reserve)}. ${buyerNote}</p>
+ <p><strong>${r?'Лимит платежа сегодня — '+fmt(r.limit)+'.':'Лимит не определён.'}</strong> ${risk}</p>
+ <h2>Сценарии до 17.03.2027 включительно</h2>
+ <table class="variants"><thead><tr><th>Срок оплаты</th><th>Лимит сегодня</th><th>Минимум</th><th>На конец</th></tr></thead><tbody>${variants}</tbody></table>
+ <p>Отмечен выбранный вариант. Минимум и конечный остаток рассчитаны после закупки. Лимит равен минимальному остатку до закупки за вычетом резерва, но не ниже нуля.</p>
+ <h2>Качество исходных данных</h2>
+ <p>Операций в реестре — ${state.rows.length}. ${bank} Статья не указана у ${d.unknown.length} операций на ${fmt(sum(d.unknown.map(v=>({amount:Math.abs(v.amount)}))))} по модулю. Групп возможных дублей к проверке — ${d.pendingMatches.length}. Все строки включены в расчёт.</p>
+ <p>Источник — учебный реестр с изменениями текущей сессии и календарь. В прогноз включены только введённые события. В течение дня расходы предшествуют поступлениям. Чистый денежный поток не измеряет прибыль.</p>`
+}
+window.addEventListener('beforeprint',printSummary)
+function report(d){
+ const group=sign=>{
+ const rows=state.rows.filter(r=>Math.sign(r.amount)===sign)
+ const grouped=new Map()
+ for(const r of rows)grouped.set(r.category,(grouped.get(r.category)||0)+Math.abs(r.amount))
+ return [...grouped].sort((a,b)=>b[1]-a[1]).map(([key,val])=>`<button class="between wide" data-act="drill:${sign}:${categories().indexOf(key)}"><span class="flex" style="text-align:left">${escape(key)}</span><span>${fmt(val)} ›</span></button><div class="bar"><i style="width:${val/Math.abs(sum(rows))*100}%;background:${sign>0?'#28ad92':'#6259e9'}"></i></div>`).join('')
+ }
+ return head('Движение денег','1–16 декабря 2026 · кассовый метод',btn('print','Печать сводки','','btn primary')+btn('export','Выгрузить реестр','down'))+stats(d)+`<div class="cols"><div class="panel"><div class="between"><h2>Структура расходов</h2>${icon('out')}</div>${group(-1)}</div><div class="panel"><div class="between"><h2>Структура поступлений</h2>${icon('in')}</div>${group(1)}
+ <h2 class="spaced">Проверка остатка</h2>${[['На начало',seed.opening],['Чистый поток',d.income+d.spent],['На конец',d.opening]].map(([label,value])=>`<div class="between item"><span>${label}</span><b>${fmt(value)}</b></div>`).join('')}
+ <p class="hint">Чистый поток показывает изменение денег за период. Для расчёта прибыли нужны начисления и себестоимость. Сверьте итог с выпиской.</p></div></div>`
+}
+function duplicateReview(d){
+ const cards=d.matches.map(({rows,reviewed},i)=>{
+  const first=rows[0]
+  return `<details class="match" ${!reviewed&&i===0?'open':''}><summary>
+  <span>${escape(first.party)} · ${date(first.date)} · ${fmt(first.amount,true)} × ${rows.length}</span>
+  <span class="badge ${reviewed?'ok':'warn'}">${reviewed?'Разные операции':'Сравнить'}</span></summary>
+  <div class="match-rows">${rows.map(r=>`<div class="match-row"><b>${escape(r.id)}</b><p>${escape(r.memo)||'Без назначения'}</p>
+  <small>${escape(r.party)} · ${escape(r.category)}<br>Источник · ${escape(r.source)}</small></div>`).join('')}</div>
+  ${btn('distinct:'+i,reviewed?'Вернуть на сверку':'Это разные операции','','btn')}</details>`
+ })
+ return `<section class="panel match-panel"><div class="between"><h2>Возможные дубли</h2>
+ <span class="badge ${d.pendingMatches.length?'warn':'ok'}">Групп для проверки · ${d.pendingMatches.length}</span></div>
+ <p class="muted">Сравниваем дату, сумму со знаком и контрагента у разных ID. Все строки остаются в остатке и отчётах. Отметка относится ко всей группе.</p>
+ ${cards.join('')||'<p class="spaced">Совпадений не найдено.</p>'}
+ ${btn('matchdemo','Показать учебный пример','','link spaced')}</section>`
+}
+function markDistinct(index){
+ const d=snapshot()
+ const group=d.matches[index]
+ if(!group)return
+ const first=group.rows[0]
+ const action=group.reviewed?'Возврат на сверку':'Подтверждены разные операции'
+ commit(action+' · '+first.party+' · '+date(first.date)+' · '+fmt(first.amount,true)+' × '+group.ids.length,s=>{
+   s.distinct=d.matches.filter(g=>g.key===group.key?!g.reviewed:g.reviewed).map(g=>g.ids)
+ })
+}
+function audit(d){
+ return head('Сверка','Проверка категорий и полноты данных',btn('import','Импорт','upload'))+duplicateReview(d)+`<div class="cols"><div class="panel"><div class="between"><h2>Без статьи</h2><span class="badge ${d.unknown.length?'warn':'ok'}">${d.unknown.length} шт.</span></div><p>Сумма по модулю · ${fmt(sum(d.unknown.map(r=>({amount:Math.abs(r.amount)}))))}</p><p class="muted">Уточните назначение в карточке операции. Эти суммы уже в расчёте.</p>${transactions(sorted().filter(({r})=>r.category==='Без статьи'))}</div><div class="panel"><h2>Проверка по выписке</h2><p class="muted spaced">Расчётный остаток на 16 декабря</p><b class="money">${fmt(d.opening)}</b><label class="spaced">Остаток по учебной выписке, ₽<input id="bank" placeholder="Не указан" inputmode="decimal" value="${escape(state.bank??'')}"></label><div id="difference" aria-live="polite"></div><small>Контрольная сумма исходного примера до изменений — 700 000 ₽. Совпадение остатков не проверяет каждую строку.</small></div></div><div class="panel"><div class="between"><h2>История сессии</h2>${undo?btn('undo','Отменить последнее','reset'):''}</div>${state.log.map(l=>`<p class="item">${escape(l)}</p>`).join('')}<p class="item">Исходные данные · 40 операций · 1–16 декабря</p></div>`
+}
+function difference(){
+ try{
+  const diff=check(amount(state.bank)-snapshot().opening)
+  $('difference').innerHTML=state.bank?.trim()?`<p class="hint ${diff?'risk':''}">${diff?'Выписка минус расчёт · '+fmt(diff,true):'Остатки совпали'}</p>`:''
+ }catch{$('difference').textContent=state.bank?.trim()?'Проверьте сумму':'Остаток не сверён'}
+}
+function render(){
+ const d=snapshot()
+ $('side').innerHTML=`<div class="logo">${mark}flowio</div><div class="company"><span class="mark">${icon('light',21)}</span><div><strong>Люмен</strong><small>Мастерская света</small></div></div><div class="eyebrow">РАБОЧЕЕ МЕСТО</div><nav>${Object.entries(pages).map(([k,v])=>`<button data-act="${k}" class="${k===tab?'active':''}" ${k===tab?'aria-current="page"':''}>${icon(k,19)}${v}${k==='audit'&&(d.unknown.length+d.pendingMatches.length)?`<span class="count">${d.unknown.length+d.pendingMatches.length}</span>`:''}</button>`).join('')}</nav>
+ <div class="bottom">${btn('help','Как пользоваться','help','')}${btn('reset','Сбросить демо','reset','')}</div>`
+ $('top').innerHTML=`<div class="row"><span class="mobile">${mark}</span><b class="mobile">Flowio</b><span class="desktop muted">Люмен &nbsp; / &nbsp; </span><b class="desktop">${pages[tab]}</b><span class="badge next">Next · демо</span></div><div class="tools"><span class="row muted sm session-date">${icon('calendar',16)} 16 дек. 2026</span>${undo?btn('undo','Отменить','reset','btn desktop'):''}<button type="button" data-act="scenario" class="btn" aria-label="Сценарий JSON" title="Сохранить или открыть сценарий">${icon('down',16)}<span class="desktop">Сценарий</span></button>${btn('help','<span class="desktop">Справка</span><span class="sr-only">О демо Flowio Next</span>','help','btn')}<span class="avatar">ЛМ</span></div>`
+ $('view').innerHTML=({home,list,calendar,report,audit}[tab])(d)+`<div class="wrap sm spaced">Учебные данные · без автосохранения. ${btn('scenario','Сохранить или открыть JSON','','link')} ${btn('help','О расчёте','','link')} ${btn('reset','Сбросить демо','','link')}</div>`
+ if(tab==='audit')difference()
+}
+function dialog(title,html){
+ const m=$('modal')
+ m.innerHTML=`<div class="between"><h2 id="dialog-title">${title}</h2><button type="button" class="square" data-act="close" aria-label="Закрыть">${icon('x')}</button></div>${html}<div id="msg" class="error" role="alert"></div>`
+ m.setAttribute('aria-labelledby','dialog-title')
+ if(!m.open)m.showModal()
+ m.scrollTop=0
+}
+function closeDialog(){$('modal').close();preview=null}
+const field=(title,k,val='',mode='decimal')=>`<label>${title}<input required name="${k}" id="f-${k}" inputmode="${mode}" value="${escape(val)}" maxlength="100" autocomplete="off"></label>`
+const choice=(title,k,opts,val)=>`<label>${title}<select name="${k}" id="f-${k}">${options(opts,val)}</select></label>`
+function form(title,html,save,extra=''){
+ dialog(title,`<form id="edit">${html}<div class="wrap"><button class="btn primary" type="submit">Сохранить</button>${extra}</div></form>`)
+ $('edit').onsubmit=e=>{e.preventDefault();try{save(Object.fromEntries(new FormData(e.currentTarget)))}catch(err){$('msg').textContent=err.message}}
+}
+function required(s){if(!s.trim())throw Error('Проверьте название');return s.trim()}
+function signed(f){
+ const a=amount(f.value)
+ if(a===0)throw Error('Сумма события должна быть больше нуля.')
+ return f.kind==='Приход'?a:-a
+}
+const kinds=['Расход','Приход']
+function editRow(i){
+ const r=state.rows[i]
+ form('Детали операции',`<p>${escape(r.party)}</p><b class="money">${fmt(r.amount,true)}</b><p>${escape(r.memo)}</p><p class="sm">${date(r.date)} · ${escape(r.source)} · ${escape(r.id)}</p>`+choice('Статья','cat',categories(),r.category),f=>commit('Статья '+r.id+' → '+f.cat,s=>s.rows[i].category=f.cat))
+}
+function manual(){
+ form('Новая операция',`<p class="muted">Факт за декабрь 2026 · счёт «Люмен»</p>`+field('Контрагент','party','','text')+field('День месяца от 1 до 16','day',16,'numeric')+choice('Направление','kind',kinds,'Расход')+field('Сумма, ₽','value')+choice('Статья','cat',categories(),'Без статьи')+field('Назначение','memo','','text'),f=>{
+ if(!/^(0?[1-9]|1[0-6])$/.test(f.day))throw Error('День от 1 до 16')
+ const r={id:'M-'+crypto.getRandomValues(new Uint32Array(2)).join('-'),party:required(f.party),memo:required(f.memo),amount:signed(f),date:iso(+f.day-16),category:f.cat,source:'Вручную'}
+ q=cat=dir=''
+ commit('Добавлено · '+r.party+' '+fmt(r.amount,true),s=>s.rows.push(r))
+ })
+}
+function eventForm(i){
+ const r=state.plan.events[i],sales=r?.id==='sales'
+ form(r?'Плановое событие':'Добавить в календарь',field('Название','label',r?.label||'','text')+field('День от 1 до '+(sales?77:91),'day',r?.day??1,'numeric')+(sales?'<p class="hint">Базовый день прихода. В режиме задержки прибавится 14 дней.</p><input type="hidden" name="kind" value="Приход">':choice('Направление','kind',kinds,r?.amount>0?'Приход':'Расход'))+field('Сумма, ₽','value',r?rub(Math.abs(r.amount)):''),f=>{
+ if(!/^\d+$/.test(f.day)||+f.day<1||+f.day>(sales?77:91))throw Error('Проверьте день события')
+ const item={label:required(f.label),day:+f.day,amount:signed(f),id:r?.id||'new-'+Date.now()}
+ commit('План · '+item.label,s=>{if(r)s.plan.events[i]=item;else s.plan.events.push(item)})
+ },r?btn('remove:'+i,'Убрать из плана','','btn'):'')
+}
+function validateScenario(data){
+ snapshot(data)
+}
+function saveScenario(){
+ const json=writeScenario(state,seed,base,validateScenario)
+ download('Flowio-Next-2026-12-16.json',json)
+ $('msg').textContent=''
+ $('restore-status').textContent='Файл передан браузеру для сохранения.'
+}
+function scenarioDialog(){
+ dialog('Учебный сценарий',`<p>Сохраните операции, план, выбранный срок оплаты, сверку и журнал. Файл остаётся у вас. Автосохранения нет.</p>
+ ${btn('savejson','Скачать JSON','down','btn primary')}
+ <p id="restore-status" class="green" role="status"></p>
+ <p class="hint">Загрузка файлов с устройства отключена в этой учебной демо-версии.</p><input type="file" disabled hidden id="restore-file">
+ <small>Только учебные данные, до 4 МБ. Перед заменой вы увидите итоговые суммы.</small><div id="restore-summary"></div>`)
+ const input=$('restore-file'), summary=$('restore-summary')
+ input.onchange=async()=>{
+  const file=input.files[0]
+  summary.replaceChildren()
+  $('msg').textContent=$('restore-status').textContent=''
+  if(!file)return
+  try{
+   if(file.size>scenarioBytes)throw Error('Размер файла превышает 4 МБ.')
+   const raw=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer())
+   if(!input.isConnected||input.files[0]!==file||!$('modal').open)return
+   const candidate=readScenario(raw,seed,base,validateScenario)
+   const d=snapshot(candidate)
+   summary.innerHTML=`<div class="hint">${modeNames[d.mode]}<br>Операции · ${candidate.rows.length}<br>Групп для сверки · ${d.pendingMatches.length}<br>Остаток · ${fmt(d.opening)}<br>Лимит · ${d.result?fmt(d.result.limit):'—'}<br>События · ${d.events.length}</div>
+   <p>Текущий сценарий будет заменён. Доступна отмена последнего действия.</p>
+   <button class="btn primary" id="restore-confirm" type="button">Заменить сценарий</button>`
+   $('restore-confirm').onclick=()=>{
+    if(input.files[0]!==file)return
+    undo=state
+    state=candidate
+    chartMode='past'
+    closeDialog()
+    go('home')
+    note('Учебный сценарий восстановлен')
+   }
+  }catch(err){
+   if(input.isConnected&&input.files[0]===file)$('msg').textContent=err.message
+  }
+ }
+}
+function download(name,text){
+ const link=document.createElement('a')
+ if(name.endsWith('.json')){
+  link.href=URL.createObjectURL(new Blob([text],{type:'application/json'}))
+  link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),4000)
+  return
+ }
+ link.href=URL.createObjectURL(new Blob(['\ufeff',text],{type:'text/plain;charset=utf-8'}));link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),4000)
+}
+function csv(){
+ const quote=s=>'"'+String(s).replace(/^[\s]*[=+\-@]/,m=>"'"+m).replaceAll('"','""')+'"'
+ const lines=filtered().map(({r})=>[quote(r.id),r.date,quote(r.party),quote(r.memo),rub(r.amount),quote(r.category)].join(';'))
+ if(!lines.length)return note('Нет строк для экспорта')
+ download('Flowio-2026-12-16.csv',['id;date;party;memo;amount;category',...lines].join('\r\n'))
+}
+function importer(){
+ preview=null
+ dialog('Импорт выписки',`<p>Демо счёта «Люмен» · 1–16 декабря 2026. Используйте только вымышленные данные. Файлы обрабатываются в браузере.</p>
+ <div class="wrap">${btn('trycsv','Пример CSV','','btn')}${btn('trytxt','Пример 1С TXT','','btn')}</div>
+ <p class="sm">Либо откройте учебный файл до 1 МБ. CSV с разделителем «;» или 1CClientBankExchange для одного счёта. Повторы определяются по ID. Нужна единая нумерация внутри одного источника.</p>
+ <p class="hint">Загрузка файлов с устройства отключена. Доступны только учебные примеры.</p><input type="file" disabled hidden id="file">
+ <div class="wrap">${btn('savecsv','Скачать CSV','','link')}${btn('savetxt','Скачать TXT','','link')}</div><div id="review"></div>`)
+ $('file').onchange=async e=>{
+ const input=e.target, file=input.files[0]
+ if(!file)return
+ preview=null;$('review').innerHTML='';$('msg').textContent=''
+ try{
+ if(file.size>1048576)throw Error('Максимальный размер файла — 1 МБ.')
+ const buffer=await file.arrayBuffer()
+ if(!input.isConnected||input.files[0]!==file)return
+ let data
+ try{data=new TextDecoder('utf-8',{fatal:true}).decode(buffer)}catch{data=new TextDecoder('windows-1251').decode(buffer)}
+ review(data,file.name)
+ }catch(err){if(input.isConnected)$('msg').textContent=err.message}
+ }
+}
+function review(data,name){
+ preview=null
+ $('review').innerHTML='';$('msg').textContent=''
+ try{
+ const rows=parseStatement(data)
+ if(!rows.length||rows.length>500||state.rows.length>1500)throw Error('Для демо используйте 1–500 строк на файл и до 1 500 строк в реестре.')
+ if(rows.some(r=>r.date<iso(-15)||r.date>iso(0)))throw Error('Допустимый период демо — с 1 по 16 декабря 2026.')
+ const {fresh,duplicates,conflicts}=previewImport(state.rows,rows)
+ const change=sum(fresh)
+ if(state.rows.length+fresh.length>1500)throw Error('Превышен лимит демо в 1 500 операций.')
+ const added=fresh.map(r=>({...r,category:r.category||'Без статьи',source:name}))
+ const pending={...state,rows:[...state.rows,...added]}
+ const after=snapshot(pending)
+ const newIds=new Set(added.map(r=>r.id))
+ const potential=after.pendingMatches.filter(g=>g.ids.some(id=>newIds.has(id)))
+ const warning=potential.length?`<div class="hint risk"><b>Возможные дубли · групп ${potential.length}</b><p>У разных ID совпали дата, сумма и контрагент. При добавлении все новые строки попадут в расчёт. После импорта сравните их в «Сверке».</p><div class="mini">${potential.map(g=>`<p>${date(g.rows[0].date)} · ${escape(g.rows[0].party)} · ${fmt(g.rows[0].amount,true)}<br>${g.ids.map(escape).join(' / ')}</p>`).join('')}</div></div>`:''
+ const html=`<p><b>${escape(name)}</b></p><p class="hint ${conflicts.length?'risk':''}">Новые · ${fresh.length} &nbsp; Повторы · ${duplicates.length} &nbsp; Конфликты · ${conflicts.length}</p>${warning}
+ ${conflicts.length?'<p>Суммы или реквизиты по одинаковым ID расходятся. Импорт заблокирован. Проверьте файл.</p>':`<p>Изменение · ${fmt(change,true)}<br>Остаток после импорта · <b>${fmt(after.opening)}</b></p>`}
+ <div class="mini">${[...conflicts,...fresh,...duplicates].map(r=>`<div class="item"><div class="flex">${escape(r.party)}<small>${escape(r.id)} · ${conflicts.includes(r)?'Конфликт':duplicates.includes(r)?'Повтор':'Новая'}</small></div>${fmt(r.amount,true)}</div>`).join('')}</div>`
+ preview=fresh.length&&!conflicts.length?added:null
+ $('review').innerHTML=html+(preview?btn('accept','Добавить в реестр','','btn primary spaced'):'')
+ }catch(e){$('msg').textContent=e.message}
+}
+function act(action){
+ const [a,i,k]=action.split(':')
+ if(a==='print'){printSummary();window.print();return}
+ if(a==='scenario')return scenarioDialog()
+ if(a==='savejson')return saveScenario()
+ if(Object.hasOwn(pages,a))return go(a)
+ if(a==='close')return closeDialog()
+ if(a==='reset'){
+ dialog('Вернуть исходный пример?',`<p>Все изменения этой сессии будут удалены. Для сохранения фактических операций сначала выгрузите реестр.</p>${btn('confirm','Сбросить демо','','btn primary')}`);return
+ }
+ if(a==='confirm'){init();closeDialog();go('home');return}
+ if(a==='undo'&&undo){state=undo;undo=null;q=cat=dir='';render();note('Изменение отменено');return}
+ if(a==='help')return dialog('Как проверить Flowio',`<div class="help"><p><b>Flowio Next.</b> На узких экранах лимит и риск вынесены перед графиком. Дата и суммы относятся к учебному примеру.</p><p><b>1. Сравните сроки.</b> Нажмите «Задержка +14 дней». Сервис берёт наименьший остаток до покупки за 91 день и вычитает резерв. Если денег уже не хватает, лимит равен нулю.</p>
+ <p><b>2. Проверьте закупку.</b> В календаре измените её сумму, резерв или события. Сценарий без оплаты исключает одно поступление на 91 день. При задержке и отсутствии платежа лимит может совпасть, если минимум наступает до оплаты. Сравните также остатки на конец периода.</p>
+ <p><b>3. Добавьте операции.</b> Импортируйте учебный CSV дважды. Повтор не изменит остаток. В «Сверке» выберите статью расхода, проверьте сумму по выписке и сравните операции с разными ID. Если это разные платежи, отметьте группу. Суммы не изменятся.</p>
+ <p><b>4. Откройте отчёт.</b> Нажмите на статью, чтобы увидеть исходные движения. Выгрузите отбор в CSV.</p>
+ <p><b>5. Сохраните сценарий.</b> Кнопка «Сценарий» открывает сохранение и восстановление JSON. В CSV попадают только операции. До обновления страницы сохраните нужные изменения вручную.</p>
+ <p>Один вымышленный счёт, RUB, дата примера 16.12.2026. Нет связи с банком. Демо не отправляет платежи.</p></div>${btn('close','Понятно','','btn primary')}`)
+ if(['past','future'].includes(a)){chartMode=a;return render()}
+ if(Object.hasOwn(modeNames,a)&&state.plan.events.some(e=>e.id==='sales')){state.delay=a==='absent'?'absent':a==='delay';render();document.querySelector('[data-act="'+a+'"]')?.focus({preventScroll:true});return}
+ if(['income','spent','all','clear','drill'].includes(a)){
+ tab='list';q='';cat=a==='drill'?categories()[+k]:'';dir=a==='drill'?i:a==='income'?'1':a==='spent'?'-1':'';render();window.scrollTo(0,0);return
+ }
+ if(a==='row')return editRow(+i)
+ if(a==='distinct')return markDistinct(+i)
+ if(a==='matchdemo'){
+  importer()
+  return review('id;date;party;memo;amount;category\nDEMO-040;2026-12-16;ТК «Своя дорога»;Доставка по второму адресу;-8600,00;Логистика','Учебный пример совпадения.csv')
+ }
+ if(a==='new')return manual()
+ if(a==='event'||a==='addevent')return eventForm(+i)
+ if(a==='remove')return commit('Событие удалено',s=>{if(s.plan.events[+i].id==='sales')s.delay=false;s.plan.events.splice(+i,1)})
+ if(a==='editplan')return form('Параметры закупки',field('Платёж поставщику сегодня, ₽','purchase',rub(state.plan.purchase))+field('Неснижаемый резерв, ₽','reserve',rub(state.plan.reserve))+'<p class="sm">Доступные деньги берутся из реестра. План не изменяет фактические операции.</p>',f=>commit('План закупки обновлён',s=>{s.plan.purchase=amount(f.purchase);s.plan.reserve=amount(f.reserve)}))
+ if(a==='import')return importer()
+ if(a==='trycsv'||a==='trytxt'){$('file').value='';return review(a==='trycsv'?csvDemo:txtDemo,a==='trycsv'?'import.csv':'import.txt')}
+ if(a==='savecsv'||a==='savetxt')return a==='savecsv'?download('import.csv',csvDemo):download('import.txt',txtDemo)
+ if(a==='accept'&&preview){const batch=preview;q=cat=dir='';return commit('Импортировано · '+batch.length,s=>s.rows.push(...batch))}
+ if(a==='export')return csv()
+}
+document.addEventListener('click',e=>{
+ const button=e.target.closest('button[data-act]')
+ if(button)try{act(button.dataset.act)}catch(err){if($('modal').open)$('msg').textContent=err.message;else note(err.message)}
+})
+document.addEventListener('input',e=>{
+ const t=e.target
+ if(t.id==='bank'){state.bank=t.value;difference()}
+ if(['query','category','dir'].includes(t.id)){
+ q=$('query').value;cat=$('category').value;dir=$('dir').value;$('filtered').innerHTML=listContent()
+ }
+})
+for(const ev of ['mouseover','focusin','mouseout','focusout'])document.addEventListener(ev,e=>{
+ const t=e.target
+ if(t.dataset?.tip){
+ const tip=t.closest('.chart').querySelector('.tip')
+ tip.textContent=t.dataset.tip;tip.style.display=ev.endsWith('out')?'none':'block';tip.style.left=`clamp(0px, ${t.dataset.pos}% - 90px, 100% - 180px)`
+ }
+})
+
+
+let __flowioStarted=false;
+window.flowioStart=function(){
+ if(__flowioStarted)return false;
+ __flowioStarted=true;
+ init();
+ const initial=window.__flowioInitialScenario;
+ if(initial!==null&&initial!==undefined)state=structuredClone(initial);
+ window.__flowioInitialScenario=null;
+ render();
+ return true;
+};
+window.__flowioMiniAnalytics={
+ prepare(data){window.__flowioInitialScenario=data==null?null:structuredClone(data);},
+ parse(raw){return readScenario(typeof raw==='string'?raw:JSON.stringify(raw),seed,base,validateScenario);},
+ serialize(data=state){return writeScenario(data,seed,base,validateScenario);},
+ current(){return structuredClone(state);},
+ reset(data){
+  if($('modal').open)closeDialog();
+  tab='home';
+  init();
+  if(data!==null&&data!==undefined)state=structuredClone(data);
+  undo=null;preview=null;
+  render();
+ }
+};
+
+
+document.addEventListener('change',function(event){
+ const target=event.target;
+ if(target&&target.tagName==='INPUT'&&target.type==='file'){
+  event.preventDefault();event.stopImmediatePropagation();target.value='';
+ }
+},true);
+</script>
+<script>(function () {
+  'use strict';
+
+  var win = typeof window !== 'undefined' ? window : null;
+  var doc = typeof document !== 'undefined' ? document : null;
+  if (!win || !doc) return;
+
+  var rootEl = doc.documentElement;
+  var tg = win.Telegram && typeof win.Telegram.WebApp === 'object' ? win.Telegram.WebApp : null;
+  var started = false;
+
+  function safePx(value) {
+    return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? Math.round(value) : 0;
+  }
+
+  function applyViewportAndInsets() {
+    if (!tg || !rootEl || !rootEl.style || typeof rootEl.style.setProperty !== 'function') return;
+
+    var vh =
+      typeof tg.viewportStableHeight === 'number' && Number.isFinite(tg.viewportStableHeight) && tg.viewportStableHeight > 0
+        ? tg.viewportStableHeight
+        : typeof tg.viewportHeight === 'number' && Number.isFinite(tg.viewportHeight) && tg.viewportHeight > 0
+          ? tg.viewportHeight
+          : null;
+
+    if (vh !== null) {
+      rootEl.style.setProperty('--tg-viewport-h', Math.round(vh) + 'px');
+    }
+
+    var safe = tg.safeAreaInset && typeof tg.safeAreaInset === 'object' ? tg.safeAreaInset : {};
+    var content = tg.contentSafeAreaInset && typeof tg.contentSafeAreaInset === 'object' ? tg.contentSafeAreaInset : {};
+
+    var top = safePx(safe.top) + safePx(content.top);
+    var bottom = safePx(safe.bottom) + safePx(content.bottom);
+    var left = safePx(safe.left) + safePx(content.left);
+    var right = safePx(safe.right) + safePx(content.right);
+
+    rootEl.style.setProperty('--tg-safe-top', top + 'px');
+    rootEl.style.setProperty('--tg-safe-bottom', bottom + 'px');
+    rootEl.style.setProperty('--tg-safe-left', left + 'px');
+    rootEl.style.setProperty('--tg-safe-right', right + 'px');
+  }
+
+  function getOpenDialog() {
+    var modal = typeof doc.getElementById === 'function' ? doc.getElementById('modal') : null;
+    return modal && modal.open ? modal : null;
+  }
+
+  function getActiveTab() {
+    if (typeof doc.querySelector !== 'function') return 'home';
+    var activeBtn = doc.querySelector('#side nav button.active');
+    if (activeBtn && activeBtn.dataset && activeBtn.dataset.act) {
+      return activeBtn.dataset.act;
+    }
+    if (activeBtn && typeof activeBtn.getAttribute === 'function') {
+      return activeBtn.getAttribute('data-act') || 'home';
+    }
+    return 'home';
+  }
+
+  function syncBackButton() {
+    if (!tg || !tg.BackButton) return;
+    var hasDialog = Boolean(getOpenDialog());
+    var activeTab = getActiveTab();
+    var shouldShow = hasDialog || (activeTab && activeTab !== 'home');
+
+    if (shouldShow) {
+      if (typeof tg.BackButton.show === 'function') tg.BackButton.show();
+    } else {
+      if (typeof tg.BackButton.hide === 'function') tg.BackButton.hide();
+    }
+  }
+
+  function handleBackClick() {
+    var modal = getOpenDialog();
+    if (modal) {
+      var closeBtn = typeof modal.querySelector === 'function' ? modal.querySelector('[data-act="close"]') : null;
+      if (closeBtn && typeof closeBtn.click === 'function') {
+        closeBtn.click();
+      } else if (typeof modal.close === 'function') {
+        modal.close();
+      }
+      syncBackButton();
+      return;
+    }
+
+    if (typeof win.go === 'function') {
+      win.go('home');
+    } else if (typeof doc.querySelector === 'function') {
+      var homeBtn = doc.querySelector('#side nav button[data-act="home"]');
+      if (homeBtn && typeof homeBtn.click === 'function') {
+        homeBtn.click();
+      }
+    }
+    syncBackButton();
+  }
+
+  function isTextInput(el) {
+    if (!el || !el.tagName) return false;
+    var tag = String(el.tagName).toUpperCase();
+    if (tag === 'TEXTAREA' || tag === 'SELECT') return true;
+    if (tag !== 'INPUT') return false;
+    var type = String(el.type || 'text').toLowerCase();
+    return type !== 'button' && type !== 'submit' && type !== 'reset' && type !== 'checkbox' && type !== 'radio' && type !== 'file';
+  }
+
+  function bindKeyboardSpace() {
+    if (typeof doc.addEventListener !== 'function' || !rootEl || !rootEl.classList) return;
+    doc.addEventListener('focusin', function (ev) {
+      if (isTextInput(ev && ev.target)) {
+        rootEl.classList.add('mini-kb-open');
+      }
+    });
+    doc.addEventListener('focusout', function () {
+      if (typeof setTimeout === 'function') {
+        setTimeout(function () {
+          if (!isTextInput(doc.activeElement)) {
+            rootEl.classList.remove('mini-kb-open');
+          }
+        }, 60);
+      } else {
+        rootEl.classList.remove('mini-kb-open');
+      }
+    });
+  }
+
+  function initTelegram() {
+    if (!tg) return;
+    if (rootEl && rootEl.classList) {
+      rootEl.classList.add('tg-mini-app');
+    }
+
+    if (typeof tg.ready === 'function') tg.ready();
+    if (typeof tg.expand === 'function') tg.expand();
+    applyViewportAndInsets();
+
+    if (typeof tg.onEvent === 'function') {
+      tg.onEvent('viewportChanged', applyViewportAndInsets);
+      tg.onEvent('safeAreaChanged', applyViewportAndInsets);
+      tg.onEvent('contentSafeAreaChanged', applyViewportAndInsets);
+    }
+
+    if (tg.BackButton && typeof tg.BackButton.onClick === 'function') {
+      tg.BackButton.onClick(handleBackClick);
+    }
+
+    if (typeof doc.addEventListener === 'function') {
+      doc.addEventListener('click', function () {
+        if (typeof setTimeout === 'function') {
+          setTimeout(syncBackButton, 0);
+        } else {
+          syncBackButton();
+        }
+      });
+    }
+
+    var modalEl = typeof doc.getElementById === 'function' ? doc.getElementById('modal') : null;
+    if (modalEl && typeof modalEl.addEventListener === 'function') {
+      modalEl.addEventListener('close', syncBackButton);
+      modalEl.addEventListener('cancel', syncBackButton);
+    }
+
+    if (typeof win.MutationObserver === 'function') {
+      var observer = new win.MutationObserver(syncBackButton);
+      var sideEl = typeof doc.getElementById === 'function' ? doc.getElementById('side') : null;
+      if (sideEl) observer.observe(sideEl, { attributes: true, childList: true, subtree: true });
+      if (modalEl) observer.observe(modalEl, { attributes: true, attributeFilter: ['open'] });
+    }
+  }
+
+  function startAppOnce() {
+    if (started) return;
+    started = true;
+    if (typeof win.flowioStart === 'function') {
+      win.flowioStart();
+    }
+    syncBackButton();
+  }
+
+  initTelegram();
+  bindKeyboardSpace();
+  startAppOnce();
+})();
+</script>
+</body>
+</html>
