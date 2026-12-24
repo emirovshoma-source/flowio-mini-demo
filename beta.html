@@ -1,0 +1,4534 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Flowio · Локальная бета</title><style>#filters{align-items:end}
+#filters label{flex:1 1 145px}
+#filters input{font:inherit;font-size:16px;color:var(--ink);background:var(--card);padding:10px 11px;border:1px solid var(--line);border-radius:12px;min-width:0;width:100%;min-height:46px}
+#filters select{color:var(--ink);background:var(--card)}
+#turnover{margin-bottom:18px}
+.report-stack{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.drill{padding:0 12px;border-radius:12px;background:var(--bg);margin:5px 0;font-size:14px}
+.drill summary{overflow:auto}
+.drill strong{float:right;margin-left:8px}
+.flowtable{overflow:auto;max-width:100%;font-size:14px}
+.flowtable table{border-collapse:collapse;width:100%;white-space:nowrap}
+.flowtable :is(td,th){text-align:right;border-bottom:1px solid var(--line);padding:13px 12px}
+.flowtable th{font-weight:550;color:var(--muted);font-size:13px}
+.flowtable :is(td,th):first-child{text-align:left;position:sticky;left:0;background:var(--card);max-width:175px;white-space:normal}
+.flowtable tr:hover td{background:var(--tint)}
+dialog:has(#bank){width:min(820px,95%)}
+#bank>*{min-width:0}
+.pick,.bankrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.bankrow{grid-template-columns:minmax(0,1fr) minmax(0,235px);align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+#bank label{overflow-wrap:anywhere}
+#bank .bankrow label{display:flex;align-items:center;cursor:pointer;font-size:15px;color:var(--ink);gap:10px}
+#bank .bankrow input{flex:0 0 20px;width:20px;height:20px;min-height:20px;accent-color:var(--accent)}
+#bank .warn{color:var(--bad)}
+#bank .tools,#bank .heading{margin:10px 0}
+#review{max-height:42dvh;overflow:auto}
+#review .tools{margin-top:6px}
+#review .heading{position:sticky;top:0;background:var(--card);z-index:1;padding:4px}
+@media(max-width:650px){.pick,.bankrow{grid-template-columns:minmax(0,1fr)}dialog:has(#bank){padding:14px}#filters label:first-child{flex-basis:100%}#filters input{font-size:14px}.flowtable :is(td,th):first-child{max-width:110px}}
+*{box-sizing:border-box}
+body{--bg:#f6f6fa;--card:#fff;--ink:#14131b;--muted:#646473;--line:#e5e4ed;--accent:#6142df;--violet:#5938c7;--tint:#eeebff;--green:#087458;--bad:#b23b24;--alert:#ffefe8;color-scheme:light;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;margin:0;font-variant-numeric:tabular-nums}
+body.dark{--bg:#101016;--card:#1a1923;--ink:#fff;--muted:#b4b2c1;--line:#343242;--accent:#7051e5;--violet:#c9b8ff;--tint:#342959;--green:#78eac3;--bad:#ffb09e;--alert:#412727;color-scheme:dark}
+[hidden]{display:none!important}
+header,.shell{width:min(1340px,94%);margin:auto}
+header,.brand,.tools,.heading,.quick,.line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.heading{justify-content:space-between}
+header{padding:20px 0;border-bottom:1px solid var(--line)}
+#menu:empty{display:none}
+.brand{font-weight:760;letter-spacing:-1.4px;font-size:27px}
+.brand i{font-style:normal;color:var(--violet)}
+.badge{font-size:11px;letter-spacing:.06em;color:var(--violet);background:var(--tint);padding:5px 9px;border-radius:10px}
+button,input,select{font:inherit;color:inherit}
+button,summary{cursor:pointer;touch-action:manipulation}
+button{font-size:14px;font-weight:600;background:var(--card);border:1px solid var(--line);border-radius:13px;padding:11px 15px;min-height:44px;transition:transform .11s ease-out,background .16s}
+button:hover{background:var(--tint)}button:active{transform:scale(.97)}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
+button.primary{background:var(--accent);color:white;border-color:transparent}
+button.primary:hover{filter:brightness(1.09)}
+.soft{background:var(--tint);color:var(--violet);border-color:transparent}
+.plain{background:transparent;border-color:transparent;color:var(--muted)}
+#theme,.close{font-size:22px;width:44px;line-height:1;padding:0}
+.shell{display:grid;grid-template-columns:180px minmax(0,1fr);gap:clamp(15px,3vw,44px);padding:32px 0 50px}
+nav{display:grid;align-content:start;gap:5px;position:sticky;top:26px;align-self:start}
+nav button{display:flex;align-items:center;gap:12px;text-align:left;border:none;background:none;color:var(--muted);font-size:15px}
+nav svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+nav button.selected{background:var(--tint);color:var(--violet)}
+.shell main{min-width:0;animation:appear .16s ease-out}
+@keyframes appear{from{opacity:.65;transform:translateY(3px)}}
+.shell :is(h1,h2,p),dialog :is(p,h2){margin:0}
+.shell h1{font-size:clamp(29px,3vw,40px);line-height:1.15;letter-spacing:-.045em}
+.shell h2,dialog h2{font-size:19px;letter-spacing:-.03em}
+small,.note,footer{font-size:13px;color:var(--muted);display:block;overflow-wrap:anywhere}
+.pagehead,.pair,.quick,.metrics,aside{margin-bottom:20px}
+.metrics,.pair{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+.box{background:var(--card);padding:21px;border-radius:22px;border:1px solid var(--line);min-width:0;overflow-wrap:anywhere;box-shadow:0 3px 9px #17113403}
+.box .heading{margin-bottom:12px}
+.box .note{margin:10px 0}
+.metric{display:flex;flex-direction:column;gap:10px;min-height:165px;justify-content:space-between}
+.metric strong{font-size:clamp(23px,2.1vw,35px);line-height:1.12;letter-spacing:-.045em;overflow-wrap:anywhere}
+.metric small,.metric .note{margin:0}
+.hero{color:white;background:radial-gradient(ellipse 88% 115% at 105% 15%,#a983ff 0,#865af0 39%,transparent 40%),linear-gradient(135deg,#5237c6,#7551e7);border:none}
+.hero small,.hero .note{color:#fff}
+.warn{color:var(--bad)}.green{color:var(--green)}
+.line{padding:14px 0;min-height:62px;border-top:1px solid var(--line)}
+.line:last-child{padding-bottom:0}
+.copy{flex:1 1 125px;min-width:0;display:grid;gap:2px}
+.line b,.line strong{font-weight:610;letter-spacing:-.015em}
+.line strong{max-width:100%}.line strong:empty,.line small:empty{display:none}
+summary{padding:13px 0;color:var(--violet);font-weight:600}
+aside{padding:12px 16px;border-radius:14px;background:var(--tint);color:var(--violet);font-weight:600}
+footer{margin:18px 0}
+dialog{border:1px solid var(--line);color:var(--ink);background:var(--card);width:min(440px,94%);border-radius:24px;padding:22px;max-height:92dvh;box-shadow:0 18px 80px #17103433}
+dialog::backdrop{background:#15112e73}
+dialog[open]{animation:appear .16s ease-out}
+dialog form,dialog fieldset{display:grid;gap:13px;min-width:0;padding:0;margin:0;border:none}
+dialog label,.quick label{display:grid;gap:6px;font-size:13px;color:var(--muted);font-weight:570;min-width:0}
+dialog input,dialog select,.quick select{padding:11px 12px;width:100%;min-width:0;max-width:100%;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-size:16px;font-weight:450;min-height:46px}
+.quick label{max-width:100%}
+#error{color:var(--bad);font-size:14px}
+#error:empty,#notice:empty{display:none}
+#notice{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:16px;font-size:14px;padding:12px 17px;max-width:95%;width:max-content;z-index:4;pointer-events:none}
+@media(max-width:970px){
+.shell{display:block;padding:20px 0 110px}
+nav{position:fixed;z-index:3;top:auto;bottom:0;left:0;width:100%;display:flex;background:var(--card);border-top:1px solid var(--line);gap:0;padding:6px 4px calc(env(safe-area-inset-bottom) + 5px)}
+nav button{flex:1;flex-direction:column;padding:7px 0;gap:3px;font-size:12px}
+#notice{bottom:96px}
+}
+@media(max-width:730px){
+header{padding:12px 0;gap:6px}.brand{font-size:24px;gap:5px}.tools{gap:5px}
+#menu button{font-size:13px;padding:8px}
+header .badge{font-size:10px}
+.metrics,.pair{gap:10px;grid-template-columns:1fr}
+.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+.hero{grid-column:1/-1}
+.metric{min-height:132px}.metric.hero strong{font-size:33px}
+.box{padding:16px;border-radius:18px}
+.metrics small,.metrics .note{font-size:12px}
+.metric strong{font-size:clamp(17px,4.8vw,25px)}
+.quick{gap:7px}.quick button{flex:1 1 42%;padding:10px 7px}
+.line .tools{flex:1 1 100%}
+.pagehead,.pair,.quick,.metrics{margin-bottom:14px}
+}
+@media(max-width:430px){nav button{font-size:10px}header .tools:has(#menu:not(:empty)){width:100%;justify-content:space-between}.pagehead .tools{flex-wrap:wrap}.box .heading{gap:6px}.line{gap:7px}}
+@media(prefers-reduced-motion:reduce){*,*::after,*::before{animation:none!important;transition:none!important}}
+</style></head>
+<body>
+<header><div class="brand"><span>flowio<i>.</i></span><span class="badge">БЕТА · УЧЕБНЫЕ ДАННЫЕ</span></div>
+<div class="tools"><div id="menu" class="tools"></div><button id="theme" title="Сменить тему" data-a="theme" aria-label="Сменить тему">☾</button></div></header>
+<div id="app"></div><dialog id="modal" aria-label="Ввод данных"></dialog><div role="status" id="notice"></div>
+<script>(()=>{'use strict';const modules={};
+modules.money=(()=>{
+const SAFE_ID = /^[A-Za-z0-9_-]{1,64}$/;
+const ORG_FIELDS = ['id', 'name', 'kind'];
+const ACCOUNT_FIELDS = ['id', 'name', 'kind', 'orgId', 'opening'];
+const ENTRY_FIELDS = [
+  'id', 'date', 'kind', 'orgId', 'accountId', 'toId', 'amount',
+  'category', 'source', 'externalId', 'memo', 'invoiceId',
+];
+
+function fail(message) {
+  throw new Error(message);
+}
+
+function isRecord(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function expectRecord(value, label, fields) {
+  if (!isRecord(value)) fail(`${label}: ожидается объект.`);
+  for (const field of fields) {
+    if (!Object.hasOwn(value, field)) fail(`${label}.${field}: обязательное поле.`);
+  }
+  for (const key of Object.keys(value)) {
+    if (!fields.includes(key)) fail(`${label}.${key}: неизвестное поле.`);
+  }
+}
+
+function expectId(value, label) {
+  if (typeof value !== 'string' || !SAFE_ID.test(value)) {
+    fail(`${label}: нужен безопасный строковый идентификатор.`);
+  }
+  return value;
+}
+
+function expectName(value, label) {
+  if (typeof value !== 'string' || value.trim() === '') {
+    fail(`${label}: нужно непустое название.`);
+  }
+  return value;
+}
+
+function expectText(value, label) {
+  if (typeof value !== 'string' || value.trim() === '') {
+    fail(`${label}: нужна непустая строка.`);
+  }
+  return value;
+}
+
+function expectMoney(value, label, positive) {
+  if (!Number.isSafeInteger(value) || (positive ? value <= 0 : value < 0)) {
+    fail(`${label}: нужны ${positive ? 'положительные' : 'неотрицательные'} целые копейки.`);
+  }
+  return value;
+}
+
+function expectDate(value, label) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    fail(`${label}: нужна дата в формате YYYY-MM-DD.`);
+  }
+  const year = Number(value.slice(0, 4));
+  const month = Number(value.slice(5, 7));
+  const day = Number(value.slice(8, 10));
+  const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  if (month < 1 || month > 12 || day < 1 || day > days[month - 1]) {
+    fail(`${label}: такой календарной даты не существует.`);
+  }
+}
+
+function validateBook(book) {
+  if (!isRecord(book)) fail('Книга должна быть объектом.');
+  for (const field of ['orgs', 'accounts', 'entries']) {
+    if (!Array.isArray(book[field])) fail(`Поле ${field} должно быть массивом.`);
+  }
+
+  const orgIds = new Set();
+  for (const [index, org] of book.orgs.entries()) {
+    const label = `orgs[${index}]`;
+    expectRecord(org, label, ORG_FIELDS);
+    expectId(org.id, `${label}.id`);
+    if (orgIds.has(org.id)) fail(`${label}.id: идентификатор уже используется.`);
+    expectName(org.name, `${label}.name`);
+    if (org.kind !== 'ip' && org.kind !== 'company') {
+      fail(`${label}.kind: допустимо только ip или company.`);
+    }
+    orgIds.add(org.id);
+  }
+
+  const accounts = new Map();
+  let hasCash = false;
+  for (const [index, account] of book.accounts.entries()) {
+    const label = `accounts[${index}]`;
+    expectRecord(account, label, ACCOUNT_FIELDS);
+    expectId(account.id, `${label}.id`);
+    if (accounts.has(account.id)) fail(`${label}.id: идентификатор уже используется.`);
+    expectName(account.name, `${label}.name`);
+    if (!['business', 'personal', 'cash'].includes(account.kind)) {
+      fail(`${label}.kind: допустимо только business, personal или cash.`);
+    }
+    if (account.kind === 'business') {
+      expectId(account.orgId, `${label}.orgId`);
+      if (!orgIds.has(account.orgId)) fail(`${label}.orgId: организация не найдена.`);
+    } else {
+      if (account.orgId !== null) fail(`${label}.orgId: для ${account.kind} допустим только null.`);
+      if (account.kind === 'cash') {
+        if (hasCash) fail(`${label}: касса уже есть, допустима только одна.`);
+        hasCash = true;
+      }
+    }
+    if (account.opening !== null) expectMoney(account.opening, `${label}.opening`, false);
+    accounts.set(account.id, account);
+  }
+
+  const entryIds = new Set();
+  const externalIds = new Set();
+  for (const [index, entry] of book.entries.entries()) {
+    const label = `entries[${index}]`;
+    expectRecord(entry, label, ENTRY_FIELDS);
+    expectId(entry.id, `${label}.id`);
+    if (entryIds.has(entry.id)) fail(`${label}.id: идентификатор уже используется.`);
+    entryIds.add(entry.id);
+    expectDate(entry.date, `${label}.date`);
+    if (!['in', 'out', 'transfer'].includes(entry.kind)) {
+      fail(`${label}.kind: допустимо только in, out или transfer.`);
+    }
+    expectId(entry.orgId, `${label}.orgId`);
+    if (!orgIds.has(entry.orgId)) fail(`${label}.orgId: организация не найдена.`);
+    expectId(entry.accountId, `${label}.accountId`);
+    const from = accounts.get(entry.accountId);
+    if (!from) fail(`${label}.accountId: счёт не найден.`);
+    const allowedForOrg = account => account.kind !== 'business' || account.orgId === entry.orgId;
+    if (!allowedForOrg(from)) fail(`${label}.accountId: счёт принадлежит другой организации.`);
+
+    if (entry.kind === 'transfer') {
+      expectId(entry.toId, `${label}.toId`);
+      if (entry.toId === entry.accountId) fail(`${label}.toId: нужен иной счёт.`);
+      const to = accounts.get(entry.toId);
+      if (!to) fail(`${label}.toId: счёт не найден.`);
+      if (!allowedForOrg(to)) fail(`${label}.toId: счёт несовместим с организацией операции.`);
+    } else if (entry.toId !== null) {
+      fail(`${label}.toId: допустим только null для ${entry.kind}.`);
+    }
+    expectMoney(entry.amount, `${label}.amount`, true);
+    expectText(entry.category, `${label}.category`);
+    if (!['manual', 'file', 'api'].includes(entry.source)) {
+      fail(`${label}.source: допустимо только manual, file или api.`);
+    }
+    if (entry.source === 'manual') {
+      if (entry.externalId !== null) fail(`${label}.externalId: для manual допустим только null.`);
+    } else {
+      expectText(entry.externalId, `${label}.externalId`);
+      const externalKey = JSON.stringify([entry.accountId, entry.source, entry.externalId]);
+      if (externalIds.has(externalKey)) {
+        fail(`${label}.externalId: повтор внешнего ID для того же счёта и источника.`);
+      }
+      externalIds.add(externalKey);
+    }
+    if (typeof entry.memo !== 'string' || entry.memo.length > 240) {
+      fail(`${label}.memo: нужна строка длиной до 240 символов.`);
+    }
+    if (entry.invoiceId !== null) {
+      if (entry.kind !== 'in') fail(`${label}.invoiceId: допустим только null для ${entry.kind}.`);
+      expectId(entry.invoiceId, `${label}.invoiceId`);
+    }
+  }
+  return accounts;
+}
+
+function asBigInt(value, label) {
+  if (value > BigInt(Number.MAX_SAFE_INTEGER) || value < BigInt(Number.MIN_SAFE_INTEGER)) {
+    fail(`${label}: сумма выходит за безопасный целочисленный диапазон.`);
+  }
+  return Number(value);
+}
+
+function validateMoney(book) {
+  validateBook(book);
+}
+
+function moneyTotals(book) {
+  const accounts = validateBook(book);
+  const balances = {};
+  const running = new Map();
+  for (const account of book.accounts) {
+    const value = account.opening === null ? null : BigInt(account.opening);
+    running.set(account.id, value);
+    balances[account.id] = null;
+  }
+  let inflow = 0n;
+  let outflow = 0n;
+
+  for (const entry of book.entries) {
+    const amount = BigInt(entry.amount);
+    if (entry.kind === 'in') {
+      inflow += amount;
+      const balance = running.get(entry.accountId);
+      if (balance !== null) running.set(entry.accountId, balance + amount);
+    } else if (entry.kind === 'out') {
+      outflow += amount;
+      const balance = running.get(entry.accountId);
+      if (balance !== null) running.set(entry.accountId, balance - amount);
+    } else {
+      const from = running.get(entry.accountId);
+      if (from !== null) running.set(entry.accountId, from - amount);
+      const to = running.get(entry.toId);
+      if (to !== null) running.set(entry.toId, to + amount);
+    }
+  }
+
+  let total = 0n;
+  let known = accounts.size > 0;
+  for (const account of book.accounts) {
+    const value = running.get(account.id);
+    if (value === null) {
+      balances[account.id] = null;
+      known = false;
+    } else {
+      balances[account.id] = asBigInt(value, `Остаток счёта ${account.id}`);
+      total += value;
+    }
+  }
+  return {
+    balances,
+    total: known ? asBigInt(total, 'Общий остаток') : null,
+    inflow: asBigInt(inflow, 'Поступления'),
+    outflow: asBigInt(outflow, 'Списания'),
+  };
+}
+
+return {validateMoney,moneyTotals};})();
+modules.books=(()=>{
+const {moneyTotals}=modules.money;
+
+// Money moves once, at payment. Accruals are separate, dated events.
+function emptyBook(date) {
+  return {schema:'flowio.books/1',start:date,orgs:[],accounts:[],entries:[],sales:[],expenses:[],plans:[],reserve:null,planKnown:false}
+}
+function kopecks(text, optional=false){
+  const clean=String(text).trim()
+  if(optional&&!clean) return null
+  const m=/^(\d{1,10}|\d{1,3}(?:[ \u00a0\u202f]\d{3}){1,3})(?:[,.](\d{1,2}))?$/.exec(clean)
+  if(!m) throw Error('Укажите сумму в рублях, до двух знаков после запятой.')
+  const n=Number(m[1].replace(/\s/g,''))*100+Number((m[2]||'').padEnd(2,'0'))
+  if(n>999999999999) throw Error('Максимум 9 999 999 999,99 ₽ за одну запись.')
+  return n
+}
+function nextDay(date,days) {
+  const d=new Date(date+'T00:00:00Z')
+  d.setUTCDate(d.getUTCDate()+days)
+  return d.toISOString().slice(0,10)
+}
+function check(ok,message){if(!ok)throw Error(message)}
+function safe(n){check(Number.isSafeInteger(n),'Слишком большая сумма для точного расчёта.');return n}
+function sum(rows,field='amount'){return rows.reduce((a,r)=>safe(a+r[field]),0)}
+function amount(n,zero=false){
+  check(Number.isSafeInteger(n)&&n>=(zero?0:1)&&n<=999999999999,zero?'Проверьте сумму.':'Сумма должна быть больше нуля.')
+}
+function dateOk(date){
+  return typeof date==='string'&&/^\d{4}-\d\d-\d\d$/.test(date)&&Number.isFinite(Date.parse(date))&&nextDay(date,0)===date
+}
+function shape(obj,fields){
+  const names=fields.split(' ')
+  check(obj&&typeof obj==='object'&&!Array.isArray(obj)&&Object.keys(obj).length===names.length&&names.every(k=>Object.hasOwn(obj,k)),'Неизвестная структура данных.')
+}
+function datedFields(record, fields, ids, orgs){
+  shape(record,'id orgId date name '+fields)
+  check(typeof record.id==='string'&&/^[a-zA-Z0-9_-]{1,64}$/.test(record.id)&&!ids.has(record.id),'Повтор или ошибка идентификатора.')
+  ids.add(record.id)
+  check(orgs.has(record.orgId),'Выберите организацию.')
+  check(typeof record.name==='string'&&record.name.trim()&&record.name.length<=100,'Заполните название документа.')
+  check(dateOk(record.date),'Проверьте дату документа.')
+  amount(record.amount)
+}
+function analyse(book,today) {
+  shape(book,'schema start orgs accounts entries sales expenses plans reserve planKnown')
+  check(typeof book.planKnown==='boolean','Уточните план платежей.')
+  check(book.schema==='flowio.books/1'&&dateOk(book.start)&&dateOk(today)&&book.start<=today,'Проверьте версию и дату начала учёта.')
+  for(const k of ['orgs','accounts','entries','sales','expenses','plans']){
+    check(Array.isArray(book[k])&&book[k].length<=5000,'Недопустимый размер списка.')
+  }
+  if(book.reserve!==null)amount(book.reserve,true)
+  for(const a of book.accounts)if(a.opening!==null)amount(a.opening,true)
+  const cash=moneyTotals(book)
+  const orgs=new Set(book.orgs.map(o=>o.id)),ids=new Set(), sales=new Map(),paid=new Map()
+  const actual=d=>check(d>=book.start&&d<=today,'Факт должен быть между началом учёта и сегодняшней датой.')
+  for(const s of book.sales){
+    datedFields(s,'amount cost',ids,orgs)
+    actual(s.date)
+    if(s.cost!==null)amount(s.cost,true)
+    sales.set(s.id,s)
+  }
+  for(const x of book.expenses){
+    datedFields(x,'amount',ids,orgs)
+    actual(x.date)
+  }
+  for(const e of book.entries){
+    actual(e.date)
+    amount(e.amount)
+    if(e.invoiceId!==null){
+      const s=sales.get(e.invoiceId)
+      check(s&&e.kind==='in'&&s.orgId===e.orgId,'Оплата должна относиться к продаже этой организации.')
+      check(e.date>=s.date,'Оплата до отгрузки требует учёта аванса.')
+      const total=safe((paid.get(s.id)||0)+e.amount)
+      check(total<=s.amount,'Оплата больше остатка долга покупателя.')
+      paid.set(s.id,total)
+    }
+  }
+  const assigned=new Set(),out=new Map(book.entries.filter(e=>e.kind==='out').map(e=>[e.id,e]))
+  const plans=book.plans.map(p=>{
+    datedFields(p,'amount payments',ids,orgs)
+    check(Array.isArray(p.payments)&&p.payments.length<=book.entries.length,'Проверьте привязку платежей.')
+    const applied=p.payments.map(id=>{
+      const e=out.get(id)
+      check(e&&e.orgId===p.orgId&&!assigned.has(id),'Расход уже связан или относится к другой организации.')
+      assigned.add(id)
+      return e
+    })
+    const rest=p.amount-sum(applied)
+    check(rest>=0,'Оплата превышает остаток по плану.')
+    return {...p,rest}
+  })
+  const receivables=book.sales.map(s=>({...s,rest:s.amount-(paid.get(s.id)||0)}))
+  const revenue=sum(book.sales)
+  const cost=book.sales.some(s=>s.cost===null)?null:sum(book.sales,'cost')
+  const gross=cost===null?null:safe(revenue-cost)
+  const expenses=sum(book.expenses)
+  const result=gross===null?null:safe(gross-expenses)
+  const due=book.planKnown?sum(plans.filter(p=>p.date<=nextDay(today,6)),'rest'):null
+  const available=cash.total===null||book.reserve===null||due===null?null:safe(safe(cash.total-due)-book.reserve)
+  return {cash,plans,receivables,debt:sum(receivables,'rest'),due,available,revenue,cost,gross,expenses,result}
+}
+function changeBook(book, command, today) {
+  const b=structuredClone(book)
+  const {list,row,planId}=command
+  if(list==='reserve')b.reserve=row
+  else if(list==='confirmPlan')b.planKnown=true
+  else if(list==='link'){
+    const e=b.entries.find(x=>x.id===row.id)
+    check(e&&e.invoiceId===null&&!b.plans.some(p=>p.payments.includes(row.id)),'Операция уже связана или не найдена.')
+    if(planId){
+      const p=b.plans.find(x=>x.id===planId)
+      check(p&&e.kind==='out','Выберите плановый расход.')
+      p.payments.push(e.id)
+    }else{
+      check(row.invoiceId&&e.kind==='in','Выберите отгрузку.')
+      e.invoiceId=row.invoiceId
+    }
+  }else if(list==='opening'){
+    const a=b.accounts.find(x=>x.id===row.id)
+    check(a&&a.opening===null,'Начальный остаток уже указан.')
+    a.opening=row.amount
+  } else if(list==='cost'){
+    const s=b.sales.find(x=>x.id===row.id)
+    check(s&&s.cost===null,'Себестоимость уже указана.')
+    s.cost=row.amount
+  } else {
+    check(['orgs','accounts','entries','sales','plans','expenses'].includes(list),'Неизвестный раздел.')
+    b[list].push(structuredClone(row))
+    if(list==='plans')b.planKnown=true
+    if(planId){
+      const plan=b.plans.find(p=>p.id===planId)
+      check(plan&&list==='entries'&&row.kind==='out','Нет такого планового расхода.')
+      plan.payments.push(row.id)
+    }
+  }
+  analyse(b,today)
+  return b
+}
+function startBook(data,today) {
+  const b=emptyBook(today)
+  b.orgs.push({id:'org1',name:data.orgName,kind:data.orgKind})
+  b.accounts.push({id:'acct1',name:data.accountName,kind:data.accountKind,orgId:data.accountKind==='business'?'org1':null,opening:data.opening})
+  b.reserve=data.reserve
+  b.planKnown=data.payment!==null
+  if(data.payment!==null&&data.payment!==0)b.plans.push({id:'plan1',orgId:'org1',name:'Первый платёж',amount:data.payment,date:nextDay(today,6),payments:[]})
+  analyse(b,today)
+  return b
+}
+function demoBook(today){
+  const b=startBook({orgName:'Пример · Мастерская',orgKind:'ip',accountName:'Основной',accountKind:'business',opening:12000000,payment:4500000,reserve:2000000},today)
+  b.accounts.push({id:'cash1',orgId:null,kind:'cash',name:'Общая касса',opening:0})
+  b.sales.push({id:'sale1',orgId:'org1',name:'Заказ № 4',amount:10000000,cost:6000000,date:today})
+  b.entries.push({id:'entry1',orgId:'org1',date:today,kind:'in',accountId:'acct1',toId:null,amount:3000000,category:'Продажи / Оплата',source:'manual',externalId:null,memo:'Частичная оплата заказа № 4',invoiceId:'sale1'})
+  analyse(b,today)
+  return b
+}
+
+return {emptyBook,kopecks,nextDay,analyse,changeBook,startBook,demoBook};})();
+modules.welcome=(()=>{
+function mountWelcome(root, { onStart, onDemo } = {}) {
+  const doc = root && (root.ownerDocument || (typeof document !== 'undefined' ? document : null));
+  if (!root || !doc || typeof doc.createElement !== 'function') {
+    throw new TypeError('mountWelcome требует DOM-контейнер root.');
+  }
+
+  const MAX_NAME_LEN = 60;
+  const MAX_KOPEKS = 999999999999;
+  const CONTROL_RE = /[\u0000-\u001f\u007f]/;
+  const AMOUNT_RE = /^(\d+)(?:[.,](\d{1,2}))?$/;
+  const SPACE_RE = /[\s\u00a0\u202f\u2009]+/g;
+
+  const ORG_KINDS = [
+    { id: 'ip', label: 'ИП', hint: 'Индивидуальный предприниматель' },
+    { id: 'company', label: 'ООО', hint: 'Компания / юрлицо' },
+  ];
+
+  const ACCOUNT_KINDS = [
+    {
+      id: 'business',
+      label: 'Счёт бизнеса',
+      sub: 'Расчётный счёт ИП или ООО',
+      placeholder: 'Например, Расчётный счёт · основной',
+      note: 'Учитывается только доля бизнеса на этом счёте.',
+    },
+    {
+      id: 'personal',
+      label: 'Личная карта',
+      sub: 'Только средства бизнеса на карте физлица',
+      placeholder: 'Например, Личная карта · бизнес',
+      note: 'Укажите только долю бизнеса на личной карте. Личные остатки и расходы не включайте.',
+    },
+    {
+      id: 'cash',
+      label: 'Наличные / касса',
+      sub: 'Общая касса бизнеса',
+      placeholder: 'Например, Общая касса',
+      note: 'Учитывается только доля бизнеса в общей кассе.',
+    },
+  ];
+
+  const STEP_META = [
+    { id: 1, title: 'Организация' },
+    { id: 2, title: 'Источник денег' },
+    { id: 3, title: 'План на 7 дней' },
+  ];
+
+  const CSS = `
+.fw-welcome {
+  --fw-bg: var(--bg, #f6f6fa);
+  --fw-card: var(--card, #ffffff);
+  --fw-ink: var(--ink, #12111b);
+  --fw-muted: var(--muted, #646372);
+  --fw-line: var(--line, #e5e4ed);
+  --fw-accent: var(--accent, #554be4);
+  --fw-tint: var(--tint, #f0ecff);
+  --fw-danger: #d93848;
+  --fw-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 20px 16px 32px;
+  color: var(--fw-ink);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", system-ui, Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.48;
+  overflow-x: clip;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+.fw-welcome,
+.fw-welcome *,
+.fw-welcome *::before,
+.fw-welcome *::after {
+  box-sizing: border-box;
+}
+
+.fw-welcome__card {
+  background: var(--fw-card);
+  border: 1px solid var(--fw-line);
+  border-radius: 22px;
+  padding: 28px 24px;
+  box-shadow: 0 2px 6px rgba(18, 17, 27, 0.04), 0 12px 32px rgba(18, 17, 27, 0.05);
+  min-width: 0;
+}
+
+.fw-welcome__hero {
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+.fw-welcome__anim {
+  animation: fw-welcome-enter 160ms ease-out both;
+}
+
+@keyframes fw-welcome-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fw-welcome__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--fw-tint);
+  color: var(--fw-ink);
+  border: 1px solid var(--fw-line);
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  margin-bottom: 16px;
+}
+
+.fw-welcome__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--fw-accent);
+  flex: none;
+}
+
+.fw-welcome__title {
+  margin: 0 0 10px;
+  font-size: clamp(26px, 4vw, 36px);
+  font-weight: 720;
+  line-height: 1.14;
+  letter-spacing: -0.032em;
+  color: var(--fw-ink);
+  overflow-wrap: anywhere;
+}
+
+.fw-welcome__title:focus {
+  outline: none;
+}
+
+.fw-welcome__title:focus-visible {
+  outline: 3px solid var(--fw-accent);
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+
+.fw-welcome__step-title {
+  margin: 0 0 8px;
+  font-size: clamp(22px, 3vw, 27px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  color: var(--fw-ink);
+  overflow-wrap: anywhere;
+}
+
+.fw-welcome__step-title:focus {
+  outline: none;
+}
+
+.fw-welcome__step-title:focus-visible {
+  outline: 3px solid var(--fw-accent);
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+
+.fw-welcome__lead {
+  margin: 0 0 22px;
+  color: var(--fw-muted);
+  font-size: 15.5px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.fw-welcome__route {
+  list-style: none;
+  margin: 0 0 22px;
+  padding: 0;
+  border-top: 1px solid var(--fw-line);
+}
+
+.fw-welcome__route-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--fw-line);
+  min-width: 0;
+}
+
+.fw-welcome__route-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: var(--fw-tint);
+  color: var(--fw-ink);
+  font-size: 12.5px;
+  font-weight: 700;
+  flex: none;
+}
+
+.fw-welcome__route-body {
+  min-width: 0;
+}
+
+.fw-welcome__route-body strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--fw-ink);
+}
+
+.fw-welcome__route-body span {
+  display: block;
+  margin-top: 2px;
+  font-size: 13.5px;
+  color: var(--fw-muted);
+}
+
+.fw-welcome__trust {
+  margin: 0 0 22px;
+  padding: 11px 14px;
+  border-radius: 13px;
+  background: var(--fw-bg);
+  border: 1px solid var(--fw-line);
+  color: var(--fw-muted);
+  font-size: 13.5px;
+}
+
+.fw-welcome__progress-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.fw-welcome__step-label {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--fw-muted);
+}
+
+.fw-welcome__track {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--fw-line);
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+
+.fw-welcome__track-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--fw-accent);
+  transition: transform 180ms var(--fw-ease), width 180ms var(--fw-ease);
+}
+
+.fw-welcome__steps-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  margin: 0 0 18px;
+  padding: 0;
+}
+
+.fw-welcome__step-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--fw-line);
+  background: var(--fw-bg);
+  color: var(--fw-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.fw-welcome__step-chip--active {
+  background: var(--fw-tint);
+  border-color: var(--fw-accent);
+  color: var(--fw-ink);
+}
+
+.fw-welcome__step-chip--done {
+  background: var(--fw-card);
+  border-color: var(--fw-accent);
+  color: var(--fw-ink);
+}
+
+.fw-welcome__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.fw-welcome__form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.fw-welcome__field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.fw-welcome__label {
+  font-size: 14px;
+  font-weight: 620;
+  color: var(--fw-ink);
+}
+
+.fw-welcome__input {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 13px;
+  border-radius: 12px;
+  border: 1px solid var(--fw-line);
+  background: var(--fw-bg);
+  color: var(--fw-ink);
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.35;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  scroll-margin-block: 96px;
+  transition: border-color 150ms var(--fw-ease), background-color 150ms var(--fw-ease);
+}
+
+.fw-welcome__input::placeholder {
+  color: var(--fw-muted);
+  opacity: 0.85;
+}
+
+.fw-welcome__input:focus-visible {
+  outline: 3px solid var(--fw-accent);
+  outline-offset: 2px;
+  border-color: var(--fw-accent);
+}
+
+.fw-welcome__input[aria-invalid="true"] {
+  border-color: var(--fw-danger);
+}
+
+.fw-welcome__hint {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--fw-muted);
+  overflow-wrap: anywhere;
+}
+
+.fw-welcome__callout {
+  margin: 0;
+  padding: 11px 14px;
+  border-radius: 13px;
+  background: var(--fw-tint);
+  border: 1px solid var(--fw-line);
+  border-left: 4px solid var(--fw-accent);
+  color: var(--fw-ink);
+  font-size: 13.5px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.fw-welcome__error {
+  margin: 0;
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: var(--fw-bg);
+  border: 1px solid var(--fw-danger);
+  border-left: 4px solid var(--fw-danger);
+  color: var(--fw-ink);
+  font-size: 13.5px;
+  line-height: 1.42;
+  overflow-wrap: anywhere;
+}
+
+.fw-welcome__error-tag {
+  font-weight: 700;
+  margin-right: 4px;
+}
+
+.fw-welcome__choice-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.fw-welcome__choice-stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 9px;
+}
+
+.fw-welcome__choice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 3px;
+  width: 100%;
+  min-height: 48px;
+  padding: 11px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--fw-line);
+  background: var(--fw-bg);
+  color: var(--fw-ink);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity 150ms var(--fw-ease), transform 150ms var(--fw-ease), border-color 150ms var(--fw-ease), background-color 150ms var(--fw-ease);
+}
+
+.fw-welcome__choice small {
+  font-size: 12.5px;
+  font-weight: 450;
+  color: var(--fw-muted);
+  line-height: 1.35;
+}
+
+.fw-welcome__choice[aria-pressed="true"] {
+  background: var(--fw-tint);
+  border-color: var(--fw-accent);
+  color: var(--fw-ink);
+  box-shadow: inset 0 0 0 1px var(--fw-accent);
+}
+
+.fw-welcome__choice:active {
+  transform: scale(0.98);
+  opacity: 0.88;
+  transition-duration: 0ms;
+}
+
+.fw-welcome__choice:focus-visible {
+  outline: 3px solid var(--fw-accent);
+  outline-offset: 2px;
+}
+
+.fw-welcome__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding-top: 6px;
+}
+
+.fw-welcome__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 11px 18px;
+  border-radius: 13px;
+  border: 1px solid var(--fw-line);
+  background: var(--fw-card);
+  color: var(--fw-ink);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 620;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity 150ms var(--fw-ease), transform 150ms var(--fw-ease);
+}
+
+.fw-welcome__btn--primary {
+  background: var(--fw-accent);
+  border-color: var(--fw-accent);
+  color: #ffffff;
+}
+
+.fw-welcome__btn--ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--fw-muted);
+}
+
+.fw-welcome__btn:active {
+  transform: scale(0.98);
+  opacity: 0.88;
+  transition-duration: 0ms;
+}
+
+.fw-welcome__btn:focus-visible {
+  outline: 3px solid var(--fw-accent);
+  outline-offset: 2px;
+}
+
+.fw-welcome__summary {
+  background: var(--fw-card);
+  border: 1px solid var(--fw-line);
+  border-radius: 20px;
+  padding: 20px;
+  min-width: 0;
+}
+
+.fw-welcome__summary-title {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--fw-ink);
+}
+
+.fw-welcome__summary-sub {
+  margin: 0 0 14px;
+  font-size: 12.5px;
+  color: var(--fw-muted);
+}
+
+.fw-welcome__summary-list {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--fw-line);
+}
+
+.fw-welcome__summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--fw-line);
+  min-width: 0;
+}
+
+.fw-welcome__summary-row dt {
+  margin: 0;
+  font-size: 13px;
+  color: var(--fw-muted);
+  flex: none;
+}
+
+.fw-welcome__summary-row dd {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 620;
+  color: var(--fw-ink);
+  text-align: right;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.fw-welcome__summary-row dd.fw-welcome__missing {
+  font-weight: 500;
+  color: var(--fw-muted);
+}
+
+.fw-welcome__preview {
+  margin-top: 14px;
+  padding: 13px 14px;
+  border-radius: 14px;
+  background: var(--fw-tint);
+  border: 1px solid var(--fw-line);
+}
+
+.fw-welcome__preview-label {
+  display: block;
+  font-size: 12.5px;
+  color: var(--fw-muted);
+}
+
+.fw-welcome__preview-value {
+  display: block;
+  margin-top: 3px;
+  font-size: 20px;
+  font-weight: 720;
+  letter-spacing: -0.025em;
+  color: var(--fw-ink);
+}
+
+.fw-welcome__preview-note {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--fw-muted);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .fw-welcome__btn:hover {
+    opacity: 0.9;
+  }
+  .fw-welcome__choice:hover {
+    border-color: var(--fw-accent);
+  }
+}
+
+@media (min-width: 820px) {
+  .fw-welcome {
+    padding: 32px 24px 48px;
+  }
+  .fw-welcome__card {
+    padding: 34px 32px;
+  }
+  .fw-welcome__grid {
+    grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.85fr);
+    gap: 20px;
+  }
+}
+
+@media (max-width: 520px) {
+  .fw-welcome {
+    padding: 14px 12px 28px;
+  }
+  .fw-welcome__card {
+    padding: 20px 16px;
+    border-radius: 18px;
+  }
+  .fw-welcome__summary {
+    padding: 16px;
+    border-radius: 16px;
+  }
+  .fw-welcome__actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .fw-welcome__btn {
+    width: 100%;
+  }
+  .fw-welcome__choice-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fw-welcome__anim {
+    animation: none;
+  }
+  .fw-welcome__btn,
+  .fw-welcome__choice,
+  .fw-welcome__input,
+  .fw-welcome__track-fill {
+    transition: none;
+  }
+  .fw-welcome__btn:active,
+  .fw-welcome__choice:active {
+    transform: none;
+    opacity: 0.86;
+  }
+}
+`;
+
+  let step = 0;
+  let error = null;
+  let destroyed = false;
+
+  const draft = {
+    orgName: '',
+    orgKind: 'ip',
+    accountName: '',
+    accountKind: 'business',
+    openingRaw: '',
+    paymentRaw: '',
+    reserveRaw: '',
+  };
+
+  function el(tag, attrs, text) {
+    const node = doc.createElement(tag);
+    if (attrs) {
+      for (const [key, value] of Object.entries(attrs)) {
+        if (value === undefined || value === null || value === false) continue;
+        if (key === 'class') node.className = String(value);
+        else if (key === 'value') node.value = String(value);
+        else node.setAttribute(key, value === true ? '' : String(value));
+      }
+    }
+    if (text !== undefined && text !== null) {
+      node.textContent = String(text);
+    }
+    return node;
+  }
+
+  function clearNode(node) {
+    if (typeof node.replaceChildren === 'function') {
+      node.replaceChildren();
+      return;
+    }
+    while (node.firstChild) node.removeChild(node.firstChild);
+  }
+
+  function parseName(raw, label) {
+    const clean = String(raw ?? '').trim();
+    if (!clean) {
+      return { ok: false, message: `Укажите ${label} (от 1 до ${MAX_NAME_LEN} символов).` };
+    }
+    if (clean.length > MAX_NAME_LEN) {
+      return { ok: false, message: `Слишком длинное название: максимум ${MAX_NAME_LEN} символов.` };
+    }
+    if (CONTROL_RE.test(clean)) {
+      return { ok: false, message: 'Уберите управляющие символы из названия.' };
+    }
+    return { ok: true, value: clean };
+  }
+
+  function parseKopeks(raw) {
+    const stripped = String(raw ?? '').replace(SPACE_RE, '');
+    if (!stripped) return { ok: true, value: null };
+    const match = AMOUNT_RE.exec(stripped);
+    if (!match) {
+      return {
+        ok: false,
+        message: 'Введите неотрицательную сумму в рублях (до двух знаков после запятой) или оставьте поле пустым.',
+      };
+    }
+    const intPart = match[1].replace(/^0+(?=\d)/, '');
+    if (intPart.length > 10) {
+      return { ok: false, message: 'Сумма превышает максимум 9 999 999 999,99 ₽.' };
+    }
+    const fracPart = (match[2] || '').padEnd(2, '0');
+    const value = Number(intPart) * 100 + Number(fracPart);
+    if (!Number.isSafeInteger(value) || value < 0 || value > MAX_KOPEKS) {
+      return { ok: false, message: 'Сумма превышает максимум 9 999 999 999,99 ₽.' };
+    }
+    return { ok: true, value };
+  }
+
+  function formatKopeks(kopeks) {
+    if (kopeks === null || kopeks === undefined) return 'Нет данных';
+    const abs = Math.abs(kopeks);
+    const rubles = Math.floor(abs / 100);
+    const k = abs % 100;
+    const sign = kopeks < 0 ? '−' : '';
+    const grouped = String(rubles).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
+    return k ? `${sign}${grouped},${String(k).padStart(2, '0')} ₽` : `${sign}${grouped} ₽`;
+  }
+
+  function getOrgKindLabel(id) {
+    const found = ORG_KINDS.find((item) => item.id === id);
+    return found ? found.label : id;
+  }
+
+  function getAccountMeta(id) {
+    return ACCOUNT_KINDS.find((item) => item.id === id) || ACCOUNT_KINDS[0];
+  }
+
+  function setError(field, message) {
+    error = { field, message };
+  }
+
+  function clearError() {
+    error = null;
+  }
+
+  function validateStep1() {
+    const org = parseName(draft.orgName, 'название организации');
+    if (!org.ok) {
+      setError('orgName', org.message);
+      return null;
+    }
+    if (draft.orgKind !== 'ip' && draft.orgKind !== 'company') {
+      setError('orgKind', 'Выберите тип организации: ИП или ООО.');
+      return null;
+    }
+    clearError();
+    return { orgName: org.value, orgKind: draft.orgKind };
+  }
+
+  function validateStep2() {
+    if (!ACCOUNT_KINDS.some((item) => item.id === draft.accountKind)) {
+      setError('accountKind', 'Выберите источник денег.');
+      return null;
+    }
+    const acc = parseName(draft.accountName, 'название счёта');
+    if (!acc.ok) {
+      setError('accountName', acc.message);
+      return null;
+    }
+    const opening = parseKopeks(draft.openingRaw);
+    if (!opening.ok) {
+      setError('opening', opening.message);
+      return null;
+    }
+    clearError();
+    return {
+      accountName: acc.value,
+      accountKind: draft.accountKind,
+      opening: opening.value,
+    };
+  }
+
+  function validateStep3() {
+    const payment = parseKopeks(draft.paymentRaw);
+    if (!payment.ok) {
+      setError('payment', payment.message);
+      return null;
+    }
+    const reserve = parseKopeks(draft.reserveRaw);
+    if (!reserve.ok) {
+      setError('reserve', reserve.message);
+      return null;
+    }
+    clearError();
+    return { payment: payment.value, reserve: reserve.value };
+  }
+
+  function emitStart(step3Values) {
+    const s1 = validateStep1();
+    if (!s1) {
+      step = 1;
+      render({ focusField: error.field });
+      return;
+    }
+    const s2 = validateStep2();
+    if (!s2) {
+      step = 2;
+      render({ focusField: error.field });
+      return;
+    }
+    if (typeof onStart === 'function') {
+      onStart({
+        orgName: s1.orgName,
+        orgKind: s1.orgKind,
+        accountName: s2.accountName,
+        accountKind: s2.accountKind,
+        opening: s2.opening,
+        payment: step3Values.payment,
+        reserve: step3Values.reserve,
+      });
+    }
+  }
+
+  function buildErrorNode(id, message) {
+    const p = el('p', { class: 'fw-welcome__error', id, role: 'alert' });
+    p.appendChild(el('span', { class: 'fw-welcome__error-tag' }, 'Проверьте ввод:'));
+    p.appendChild(doc.createTextNode(' ' + message));
+    return p;
+  }
+
+  function buildSummaryContent(target) {
+    clearNode(target);
+    target.appendChild(el('h3', { class: 'fw-welcome__summary-title' }, 'Что уже задано'));
+    target.appendChild(
+      el('p', { class: 'fw-welcome__summary-sub' }, 'Пустое поле означает отсутствие данных, а не ноль.')
+    );
+
+    const orgClean = draft.orgName.trim();
+    const accClean = draft.accountName.trim();
+    const openingRes = parseKopeks(draft.openingRaw);
+    const paymentRes = parseKopeks(draft.paymentRaw);
+    const reserveRes = parseKopeks(draft.reserveRaw);
+
+    const rows = [
+      {
+        label: 'Организация',
+        value: orgClean ? `${getOrgKindLabel(draft.orgKind)} · ${orgClean}` : 'Не указана',
+        missing: !orgClean,
+      },
+      {
+        label: 'Источник',
+        value: getAccountMeta(draft.accountKind).label,
+        missing: false,
+      },
+      {
+        label: 'Счёт',
+        value: accClean || 'Не указан',
+        missing: !accClean,
+      },
+      {
+        label: 'Остаток',
+        value: openingRes.ok ? formatKopeks(openingRes.value) : 'Проверьте сумму',
+        missing: !openingRes.ok || openingRes.value === null,
+      },
+    ];
+
+    if (step >= 3 || draft.paymentRaw.trim() || draft.reserveRaw.trim()) {
+      rows.push({
+        label: 'Расход 7 дн.',
+        value: paymentRes.ok ? formatKopeks(paymentRes.value) : 'Проверьте сумму',
+        missing: !paymentRes.ok || paymentRes.value === null,
+      });
+      rows.push({
+        label: 'Резерв',
+        value: reserveRes.ok ? formatKopeks(reserveRes.value) : 'Проверьте сумму',
+        missing: !reserveRes.ok || reserveRes.value === null,
+      });
+    }
+
+    const dl = el('dl', { class: 'fw-welcome__summary-list' });
+    for (const item of rows) {
+      const row = el('div', { class: 'fw-welcome__summary-row' });
+      row.appendChild(el('dt', null, item.label));
+      row.appendChild(el('dd', { class: item.missing ? 'fw-welcome__missing' : '' }, item.value));
+      dl.appendChild(row);
+    }
+    target.appendChild(dl);
+
+    if (
+      openingRes.ok &&
+      paymentRes.ok &&
+      reserveRes.ok &&
+      openingRes.value !== null &&
+      paymentRes.value !== null &&
+      reserveRes.value !== null
+    ) {
+      const afterPayment = openingRes.value - paymentRes.value;
+      const freeLimit = Math.max(0, afterPayment - reserveRes.value);
+      const box = el('div', { class: 'fw-welcome__preview' });
+      box.appendChild(el('span', { class: 'fw-welcome__preview-label' }, 'Свободно сверх расхода и резерва'));
+      box.appendChild(el('strong', { class: 'fw-welcome__preview-value' }, formatKopeks(freeLimit)));
+      const note =
+        afterPayment < reserveRes.value
+          ? `Не хватает до резерва: ${formatKopeks(reserveRes.value - afterPayment)}. Только по введённым суммам.`
+          : `После расхода останется ${formatKopeks(afterPayment)}. Только по введённым суммам.`;
+      box.appendChild(el('span', { class: 'fw-welcome__preview-note' }, note));
+      target.appendChild(box);
+    }
+  }
+
+  function renderIntro() {
+    const card = el('div', { class: 'fw-welcome__card fw-welcome__hero fw-welcome__anim' });
+    const badge = el('span', { class: 'fw-welcome__badge' });
+    badge.appendChild(el('span', { class: 'fw-welcome__dot', 'aria-hidden': 'true' }));
+    badge.appendChild(doc.createTextNode('Чистый старт'));
+    card.appendChild(badge);
+
+    card.appendChild(
+      el('h1', { class: 'fw-welcome__title', tabindex: '-1', 'data-fw-focus-title': 'true' }, 'Соберите ясную картину денег за 3 шага')
+    );
+    card.appendChild(
+      el(
+        'p',
+        { class: 'fw-welcome__lead' },
+        'Начните с пустого учёта без учебных строк. Укажите первую организацию, источник денег и, по желанию, ближайший расход и резерв.'
+      )
+    );
+
+    const route = el('ol', { class: 'fw-welcome__route', 'aria-label': 'Три шага настройки' });
+    const items = [
+      ['01', 'Организация', 'Название и тип — ИП или ООО'],
+      ['02', 'Первый источник денег', 'Счёт бизнеса, личная карта или общая касса'],
+      ['03', 'План на 7 дней', 'Ближайший расход и резерв — можно пропустить'],
+    ];
+    for (const [num, title, desc] of items) {
+      const li = el('li', { class: 'fw-welcome__route-item' });
+      li.appendChild(el('span', { class: 'fw-welcome__route-num', 'aria-hidden': 'true' }, num));
+      const body = el('div', { class: 'fw-welcome__route-body' });
+      body.appendChild(el('strong', null, title));
+      body.appendChild(el('span', null, desc));
+      li.appendChild(body);
+      route.appendChild(li);
+    }
+    card.appendChild(route);
+
+    card.appendChild(
+      el('p', { class: 'fw-welcome__trust' }, 'Без подключения к банку и проведения платежей. Учебный пример открывается отдельно и не смешивается с вашими данными.')
+    );
+
+    const actions = el('div', { class: 'fw-welcome__actions' });
+    actions.appendChild(
+      el('button', { type: 'button', class: 'fw-welcome__btn fw-welcome__btn--primary', 'data-fw-action': 'start' }, 'Начать с нуля')
+    );
+    actions.appendChild(
+      el('button', { type: 'button', class: 'fw-welcome__btn', 'data-fw-action': 'demo' }, 'Посмотреть пример')
+    );
+    card.appendChild(actions);
+
+    return card;
+  }
+
+  function buildProgressHeader() {
+    const wrap = el('div');
+    const head = el('div', { class: 'fw-welcome__progress-head' });
+    head.appendChild(el('span', { class: 'fw-welcome__step-label' }, `Шаг ${step} из 3`));
+    head.appendChild(el('span', { class: 'fw-welcome__step-label' }, STEP_META[step - 1].title));
+    wrap.appendChild(head);
+
+    const track = el('div', {
+      class: 'fw-welcome__track',
+      role: 'progressbar',
+      'aria-label': 'Прогресс настройки',
+      'aria-valuemin': '1',
+      'aria-valuemax': '3',
+      'aria-valuenow': String(step),
+    });
+    const fill = el('div', { class: 'fw-welcome__track-fill' });
+    fill.style.width = `${Math.round((step / 3) * 100)}%`;
+    track.appendChild(fill);
+    wrap.appendChild(track);
+
+    const nav = el('ol', { class: 'fw-welcome__steps-nav', 'aria-label': 'Шаги настройки' });
+    for (const meta of STEP_META) {
+      const cls =
+        meta.id === step
+          ? 'fw-welcome__step-chip fw-welcome__step-chip--active'
+          : meta.id < step
+            ? 'fw-welcome__step-chip fw-welcome__step-chip--done'
+            : 'fw-welcome__step-chip';
+      nav.appendChild(
+        el(
+          'li',
+          { class: cls, 'aria-current': meta.id === step ? 'step' : undefined },
+          `${meta.id}. ${meta.title}`
+        )
+      );
+    }
+    wrap.appendChild(nav);
+    return wrap;
+  }
+
+  function renderStep1Fields(form) {
+    form.appendChild(
+      el('h2', { class: 'fw-welcome__step-title', tabindex: '-1', 'data-fw-focus-title': 'true' }, 'Первая организация')
+    );
+    form.appendChild(
+      el('p', { class: 'fw-welcome__lead' }, 'С неё начнётся рабочее пространство. Другие ИП и компании можно добавить позже.')
+    );
+
+    const kindField = el('div', { class: 'fw-welcome__field' });
+    kindField.appendChild(el('span', { class: 'fw-welcome__label', id: 'fw-org-kind-label' }, 'Тип организации'));
+    const group = el('div', {
+      class: 'fw-welcome__choice-row',
+      role: 'group',
+      'aria-labelledby': 'fw-org-kind-label',
+    });
+    for (const item of ORG_KINDS) {
+      const btn = el('button', {
+        type: 'button',
+        class: 'fw-welcome__choice',
+        'data-fw-org-kind': item.id,
+        'aria-pressed': draft.orgKind === item.id ? 'true' : 'false',
+      });
+      btn.appendChild(el('span', null, item.label));
+      btn.appendChild(el('small', null, item.hint));
+      group.appendChild(btn);
+    }
+    kindField.appendChild(group);
+    if (error && error.field === 'orgKind') {
+      kindField.appendChild(buildErrorNode('fw-err-org-kind', error.message));
+    }
+    form.appendChild(kindField);
+
+    const nameField = el('div', { class: 'fw-welcome__field' });
+    nameField.appendChild(el('label', { class: 'fw-welcome__label', for: 'fw-org-name' }, 'Название первой организации'));
+    const isErr = error && error.field === 'orgName';
+    nameField.appendChild(
+      el('input', {
+        id: 'fw-org-name',
+        name: 'orgName',
+        type: 'text',
+        class: 'fw-welcome__input',
+        maxlength: String(MAX_NAME_LEN),
+        required: true,
+        autocomplete: 'off',
+        placeholder: 'Например, Мастерская «Север»',
+        value: draft.orgName,
+        'aria-invalid': isErr ? 'true' : undefined,
+        'aria-describedby': isErr ? 'fw-err-org-name fw-hint-org-name' : 'fw-hint-org-name',
+      })
+    );
+    if (isErr) {
+      nameField.appendChild(buildErrorNode('fw-err-org-name', error.message));
+    }
+    nameField.appendChild(
+      el('p', { class: 'fw-welcome__hint', id: 'fw-hint-org-name' }, `От 1 до ${MAX_NAME_LEN} символов. Название увидят только участники этого пространства.`)
+    );
+    form.appendChild(nameField);
+
+    const actions = el('div', { class: 'fw-welcome__actions' });
+    actions.appendChild(
+      el('button', { type: 'submit', class: 'fw-welcome__btn fw-welcome__btn--primary', 'data-fw-action': 'next' }, 'Далее')
+    );
+    actions.appendChild(
+      el('button', { type: 'button', class: 'fw-welcome__btn', 'data-fw-action': 'back' }, 'Назад')
+    );
+    form.appendChild(actions);
+  }
+
+  function renderStep2Fields(form) {
+    const meta = getAccountMeta(draft.accountKind);
+
+    form.appendChild(
+      el('h2', { class: 'fw-welcome__step-title', tabindex: '-1', 'data-fw-focus-title': 'true' }, 'Первый источник денег')
+    );
+    form.appendChild(
+      el('p', { class: 'fw-welcome__lead' }, 'Выберите, где хранятся деньги бизнеса, и укажите остаток на начало сегодняшнего дня.')
+    );
+
+    const kindField = el('div', { class: 'fw-welcome__field' });
+    kindField.appendChild(el('span', { class: 'fw-welcome__label', id: 'fw-account-kind-label' }, 'Источник денег'));
+    const group = el('div', {
+      class: 'fw-welcome__choice-stack',
+      role: 'group',
+      'aria-labelledby': 'fw-account-kind-label',
+    });
+    for (const item of ACCOUNT_KINDS) {
+      const btn = el('button', {
+        type: 'button',
+        class: 'fw-welcome__choice',
+        'data-fw-account-kind': item.id,
+        'aria-pressed': draft.accountKind === item.id ? 'true' : 'false',
+      });
+      btn.appendChild(el('span', null, item.label));
+      btn.appendChild(el('small', null, item.sub));
+      group.appendChild(btn);
+    }
+    kindField.appendChild(group);
+    if (error && error.field === 'accountKind') {
+      kindField.appendChild(buildErrorNode('fw-err-account-kind', error.message));
+    }
+    form.appendChild(kindField);
+
+    form.appendChild(el('p', { class: 'fw-welcome__callout', id: 'fw-account-kind-note' }, meta.note));
+
+    const nameField = el('div', { class: 'fw-welcome__field' });
+    nameField.appendChild(el('label', { class: 'fw-welcome__label', for: 'fw-account-name' }, 'Название счёта'));
+    const nameErr = error && error.field === 'accountName';
+    nameField.appendChild(
+      el('input', {
+        id: 'fw-account-name',
+        name: 'accountName',
+        type: 'text',
+        class: 'fw-welcome__input',
+        maxlength: String(MAX_NAME_LEN),
+        required: true,
+        autocomplete: 'off',
+        placeholder: meta.placeholder,
+        value: draft.accountName,
+        'aria-invalid': nameErr ? 'true' : undefined,
+        'aria-describedby': nameErr ? 'fw-err-account-name fw-hint-account-name' : 'fw-hint-account-name',
+      })
+    );
+    if (nameErr) {
+      nameField.appendChild(buildErrorNode('fw-err-account-name', error.message));
+    }
+    nameField.appendChild(
+      el('p', { class: 'fw-welcome__hint', id: 'fw-hint-account-name' }, `От 1 до ${MAX_NAME_LEN} символов.`)
+    );
+    form.appendChild(nameField);
+
+    const openingField = el('div', { class: 'fw-welcome__field' });
+    openingField.appendChild(
+      el('label', { class: 'fw-welcome__label', for: 'fw-opening' }, 'Остаток на начало сегодняшнего дня, ₽')
+    );
+    const openErr = error && error.field === 'opening';
+    openingField.appendChild(
+      el('input', {
+        id: 'fw-opening',
+        name: 'opening',
+        type: 'text',
+        inputmode: 'decimal',
+        class: 'fw-welcome__input',
+        autocomplete: 'off',
+        placeholder: 'Не указан',
+        value: draft.openingRaw,
+        'aria-invalid': openErr ? 'true' : undefined,
+        'aria-describedby': openErr ? 'fw-err-opening fw-hint-opening' : 'fw-hint-opening',
+      })
+    );
+    if (openErr) {
+      openingField.appendChild(buildErrorNode('fw-err-opening', error.message));
+    }
+    openingField.appendChild(
+      el(
+        'p',
+        { class: 'fw-welcome__hint', id: 'fw-hint-opening' },
+        'Только доля бизнеса. Пустое поле означает отсутствие данных, а не ноль. Если на счёте ноль, введите 0.'
+      )
+    );
+    form.appendChild(openingField);
+
+    const actions = el('div', { class: 'fw-welcome__actions' });
+    actions.appendChild(
+      el('button', { type: 'submit', class: 'fw-welcome__btn fw-welcome__btn--primary', 'data-fw-action': 'next' }, 'Далее')
+    );
+    actions.appendChild(
+      el('button', { type: 'button', class: 'fw-welcome__btn', 'data-fw-action': 'back' }, 'Назад')
+    );
+    form.appendChild(actions);
+  }
+
+  function renderStep3Fields(form) {
+    form.appendChild(
+      el('h2', { class: 'fw-welcome__step-title', tabindex: '-1', 'data-fw-focus-title': 'true' }, 'План на ближайшие 7 дней')
+    );
+    form.appendChild(
+      el('p', { class: 'fw-welcome__lead' }, 'Этот шаг необязательный — можно указать ближайший расход и резерв сейчас или пропустить и настроить позже.')
+    );
+
+    const payField = el('div', { class: 'fw-welcome__field' });
+    payField.appendChild(el('label', { class: 'fw-welcome__label', for: 'fw-payment' }, 'Ближайший расход за 7 дней, ₽'));
+    const payErr = error && error.field === 'payment';
+    payField.appendChild(
+      el('input', {
+        id: 'fw-payment',
+        name: 'payment',
+        type: 'text',
+        inputmode: 'decimal',
+        class: 'fw-welcome__input',
+        autocomplete: 'off',
+        placeholder: 'Не указан',
+        value: draft.paymentRaw,
+        'aria-invalid': payErr ? 'true' : undefined,
+        'aria-describedby': payErr ? 'fw-err-payment fw-hint-payment' : 'fw-hint-payment',
+      })
+    );
+    if (payErr) {
+      payField.appendChild(buildErrorNode('fw-err-payment', error.message));
+    }
+    payField.appendChild(
+      el('p', { class: 'fw-welcome__hint', id: 'fw-hint-payment' }, 'Например, зарплата, аренда или закупка в ближайшие 7 дней.')
+    );
+    form.appendChild(payField);
+
+    const resField = el('div', { class: 'fw-welcome__field' });
+    resField.appendChild(el('label', { class: 'fw-welcome__label', for: 'fw-reserve' }, 'Резерв, ₽'));
+    const resErr = error && error.field === 'reserve';
+    resField.appendChild(
+      el('input', {
+        id: 'fw-reserve',
+        name: 'reserve',
+        type: 'text',
+        inputmode: 'decimal',
+        class: 'fw-welcome__input',
+        autocomplete: 'off',
+        placeholder: 'Не указан',
+        value: draft.reserveRaw,
+        'aria-invalid': resErr ? 'true' : undefined,
+        'aria-describedby': resErr ? 'fw-err-reserve fw-hint-reserve' : 'fw-hint-reserve',
+      })
+    );
+    if (resErr) {
+      resField.appendChild(buildErrorNode('fw-err-reserve', error.message));
+    }
+    resField.appendChild(
+      el('p', { class: 'fw-welcome__hint', id: 'fw-hint-reserve' }, 'Неснижаемый запас на счёте. Можно оставить пустым или ввести 0.')
+    );
+    form.appendChild(resField);
+
+    const actions = el('div', { class: 'fw-welcome__actions' });
+    actions.appendChild(
+      el('button', { type: 'submit', class: 'fw-welcome__btn fw-welcome__btn--primary', 'data-fw-action': 'finish' }, 'Начать работу')
+    );
+    actions.appendChild(
+      el('button', { type: 'button', class: 'fw-welcome__btn', 'data-fw-action': 'skip' }, 'Пропустить шаг')
+    );
+    actions.appendChild(
+      el('button', { type: 'button', class: 'fw-welcome__btn fw-welcome__btn--ghost', 'data-fw-action': 'back' }, 'Назад')
+    );
+    form.appendChild(actions);
+  }
+
+  function focusByField(fieldName) {
+    const idMap = {
+      orgName: 'fw-org-name',
+      accountName: 'fw-account-name',
+      opening: 'fw-opening',
+      payment: 'fw-payment',
+      reserve: 'fw-reserve',
+    };
+    const id = idMap[fieldName];
+    if (!id) return null;
+    const node = section.querySelector(`#${id}`);
+    if (node && typeof node.focus === 'function') {
+      node.focus({ preventScroll: true });
+      return node;
+    }
+    return null;
+  }
+
+  const styleEl = doc.createElement('style');
+  styleEl.setAttribute('data-fw-welcome-style', 'true');
+  styleEl.textContent = CSS;
+
+  const section = el('section', {
+    class: 'fw-welcome',
+    role: 'region',
+    'aria-label': 'Первый вход в Flowio',
+  });
+
+  let summaryEl = null;
+
+  function render({ focusTitle = false, focusField = null } = {}) {
+    if (destroyed) return;
+    clearNode(section);
+    summaryEl = null;
+
+    if (step === 0) {
+      section.appendChild(renderIntro());
+    } else {
+      const grid = el('div', { class: 'fw-welcome__grid' });
+      const card = el('div', { class: 'fw-welcome__card fw-welcome__anim' });
+      card.appendChild(buildProgressHeader());
+
+      const form = el('form', { class: 'fw-welcome__form', novalidate: true });
+      if (step === 1) renderStep1Fields(form);
+      else if (step === 2) renderStep2Fields(form);
+      else renderStep3Fields(form);
+
+      card.appendChild(form);
+      grid.appendChild(card);
+
+      summaryEl = el('aside', {
+        class: 'fw-welcome__summary',
+        'aria-label': 'Сводка настройки',
+        'aria-live': 'polite',
+      });
+      buildSummaryContent(summaryEl);
+      grid.appendChild(summaryEl);
+
+      section.appendChild(grid);
+    }
+
+    if (focusField) {
+      focusByField(focusField);
+    } else if (focusTitle) {
+      const heading = section.querySelector('[data-fw-focus-title="true"]');
+      if (heading && typeof heading.focus === 'function') {
+        heading.focus({ preventScroll: true });
+      }
+    }
+  }
+
+  function advanceFromCurrentStep() {
+    if (step === 1) {
+      if (!validateStep1()) {
+        render({ focusField: error.field });
+        return;
+      }
+      step = 2;
+      render({ focusTitle: true });
+      return;
+    }
+    if (step === 2) {
+      if (!validateStep2()) {
+        render({ focusField: error.field });
+        return;
+      }
+      step = 3;
+      render({ focusTitle: true });
+      return;
+    }
+    if (step === 3) {
+      const s3 = validateStep3();
+      if (!s3) {
+        render({ focusField: error.field });
+        return;
+      }
+      emitStart(s3);
+    }
+  }
+
+  function syncDraftFromTarget(target) {
+    if (!target || !target.name) return;
+    const val = target.value ?? '';
+    if (target.name === 'orgName') draft.orgName = String(val);
+    else if (target.name === 'accountName') draft.accountName = String(val);
+    else if (target.name === 'opening') draft.openingRaw = String(val);
+    else if (target.name === 'payment') draft.paymentRaw = String(val);
+    else if (target.name === 'reserve') draft.reserveRaw = String(val);
+  }
+
+  function findAttrTarget(start, attr) {
+    let cur = start;
+    while (cur && cur !== section) {
+      if (typeof cur.getAttribute === 'function' && cur.getAttribute(attr) !== null) {
+        return cur;
+      }
+      cur = cur.parentNode || null;
+    }
+    return null;
+  }
+
+  function handleInput(event) {
+    const target = event && event.target;
+    if (!target || !target.name) return;
+    syncDraftFromTarget(target);
+    if (error && error.field === target.name) {
+      const errIdMap = {
+        orgName: ['fw-err-org-name', 'fw-hint-org-name'],
+        accountName: ['fw-err-account-name', 'fw-hint-account-name'],
+        opening: ['fw-err-opening', 'fw-hint-opening'],
+        payment: ['fw-err-payment', 'fw-hint-payment'],
+        reserve: ['fw-err-reserve', 'fw-hint-reserve'],
+      };
+      const ids = errIdMap[target.name];
+      clearError();
+      if (typeof target.removeAttribute === 'function') {
+        target.removeAttribute('aria-invalid');
+      }
+      if (ids) {
+        if (typeof target.setAttribute === 'function') {
+          target.setAttribute('aria-describedby', ids[1]);
+        }
+        const errNode = section.querySelector(`#${ids[0]}`);
+        if (errNode && errNode.parentNode && typeof errNode.parentNode.removeChild === 'function') {
+          errNode.parentNode.removeChild(errNode);
+        }
+      }
+    }
+    if (summaryEl) buildSummaryContent(summaryEl);
+  }
+
+  function handleClick(event) {
+    const target = event && event.target;
+    if (!target) return;
+
+    const orgKindBtn = findAttrTarget(target, 'data-fw-org-kind');
+    if (orgKindBtn) {
+      draft.orgKind = orgKindBtn.getAttribute('data-fw-org-kind');
+      if (error && error.field === 'orgKind') clearError();
+      const group = section.querySelectorAll('[data-fw-org-kind]');
+      for (const b of group) {
+        b.setAttribute('aria-pressed', b.getAttribute('data-fw-org-kind') === draft.orgKind ? 'true' : 'false');
+      }
+      if (summaryEl) buildSummaryContent(summaryEl);
+      return;
+    }
+
+    const accKindBtn = findAttrTarget(target, 'data-fw-account-kind');
+    if (accKindBtn) {
+      draft.accountKind = accKindBtn.getAttribute('data-fw-account-kind');
+      if (error && error.field === 'accountKind') clearError();
+      const meta = getAccountMeta(draft.accountKind);
+      const group = section.querySelectorAll('[data-fw-account-kind]');
+      for (const b of group) {
+        b.setAttribute('aria-pressed', b.getAttribute('data-fw-account-kind') === draft.accountKind ? 'true' : 'false');
+      }
+      const noteEl = section.querySelector('#fw-account-kind-note');
+      if (noteEl) noteEl.textContent = meta.note;
+      const accInput = section.querySelector('#fw-account-name');
+      if (accInput) accInput.setAttribute('placeholder', meta.placeholder);
+      if (summaryEl) buildSummaryContent(summaryEl);
+      return;
+    }
+
+    const actBtn = findAttrTarget(target, 'data-fw-action');
+    if (!actBtn) return;
+    const action = actBtn.getAttribute('data-fw-action');
+
+    if (action === 'demo') {
+      if (typeof onDemo === 'function') onDemo();
+      return;
+    }
+    if (action === 'start') {
+      clearError();
+      step = 1;
+      render({ focusTitle: true });
+      return;
+    }
+    if (action === 'back') {
+      clearError();
+      step = Math.max(0, step - 1);
+      render({ focusTitle: true });
+      return;
+    }
+    if (action === 'skip') {
+      clearError();
+      emitStart({ payment: null, reserve: null });
+      return;
+    }
+    if (action === 'next' || action === 'finish') {
+      if (event && typeof event.preventDefault === 'function') event.preventDefault();
+      advanceFromCurrentStep();
+    }
+  }
+
+  function handleSubmit(event) {
+    if (event && typeof event.preventDefault === 'function') event.preventDefault();
+    advanceFromCurrentStep();
+  }
+
+  section.addEventListener('input', handleInput);
+  section.addEventListener('click', handleClick);
+  section.addEventListener('submit', handleSubmit);
+
+  clearNode(root);
+  root.appendChild(styleEl);
+  root.appendChild(section);
+  render({ focusTitle: false });
+
+  return {
+    destroy() {
+      if (destroyed) return;
+      destroyed = true;
+      section.removeEventListener('input', handleInput);
+      section.removeEventListener('click', handleClick);
+      section.removeEventListener('submit', handleSubmit);
+      clearNode(root);
+    },
+  };
+}
+
+return {mountWelcome};})();
+modules.statements=(()=>{
+function lineError(line, message) {
+  throw new Error(`Строка ${line}: ${message}`);
+}
+
+function normalizeText(text) {
+  if (typeof text !== 'string') lineError(1, 'Ожидается текст выписки.');
+  const normalized = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+  const broken = normalized.search(/[\uFFFD\u0000]/);
+  if (broken >= 0) lineError(normalized.slice(0, broken).split('\n').length, 'Повреждённый символ или кодировка.');
+  return normalized;
+}
+
+function daysInMonth(year, month) {
+  const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  return [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1];
+}
+
+function calendarDate(year, month, day, line, label) {
+  if (month < 1 || month > 12 || day < 1 || day > daysInMonth(year, month)) {
+    lineError(line, `${label}: несуществующая календарная дата.`);
+  }
+  return `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+function parseDate(raw, line, label = 'Дата') {
+  const value = String(raw ?? '').trim();
+  let match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (match) return calendarDate(Number(match[1]), Number(match[2]), Number(match[3]), line, label);
+  match = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(value);
+  if (match) return calendarDate(Number(match[3]), Number(match[2]), Number(match[1]), line, label);
+  lineError(line, `${label}: ожидается реальная дата ДД.ММ.ГГГГ или ГГГГ-ММ-ДД.`);
+}
+
+function parseRub(raw, line, label = 'Сумма') {
+  const value = String(raw ?? '').trim().replace(/[\s\u00a0\u202f]/g, '');
+  const match = /^([+-]?)(\d+)(?:[.,](\d{1,2}))?$/.exec(value);
+  if (!match) lineError(line, `${label}: укажите рубли с точностью до копейки.`);
+  const cents = BigInt(match[2] + (match[3] || '').padEnd(2, '0'));
+  if (cents > BigInt(Number.MAX_SAFE_INTEGER)) lineError(line, `${label}: сумма вне безопасного диапазона точности.`);
+  const number = Number(cents);
+  return match[1] === '-' ? -number : number;
+}
+
+function normalizeHeader(value) {
+  return value.toLowerCase().replace(/ё/g, 'е').replace(/[^a-zа-я0-9]+/g, '');
+}
+
+const HEADER_GROUPS = {
+  status: ['статус','статусоперации','status'],
+  currency: ['валюта','валютаоперации','кодвалюты','currency','currencycode'],
+  date: [
+    'date', 'operationdate', 'paymentdate', 'transactiondate',
+    'дата', 'датаоперации', 'датаплатежа', 'датапроводки', 'датадокумента',
+    'датасовершенияоперации', 'датаоперациипосчету',
+  ],
+  amount: [
+    'amount', 'sum', 'operationamount', 'paymentamount', 'amountrub',
+    'сумма', 'суммаоперации', 'суммаплатежа', 'суммаврублях', 'суммаруб',
+    'суммаоперациируб', 'суммаоперацииврублях', 'суммаоперациирублях', 'итоговаясумма',
+  ],
+  debit: [
+    'debit', 'дебет', 'суммадебета', 'суммаподебету', 'оборотдебет', 'дебетовыйоборот',
+    'оборотподебету', 'дебетрасход', 'расход', 'суммарасхода', 'списание', 'суммасписания', 'выбытие',
+  ],
+  credit: [
+    'credit', 'кредит', 'суммакредита', 'суммапокредиту', 'обороткредит', 'кредитовыйоборот',
+    'оборотпокредиту', 'кредитприход', 'поступление', 'суммапоступления', 'приход', 'суммаприхода', 'зачисление',
+  ],
+  party: [
+    'party', 'counterparty', 'контрагент', 'наименованиеконтрагента',
+    'контрагентнаименование', 'плательщикполучатель', 'получательплательщик',
+  ],
+  memo: [
+    'memo', 'purpose', 'description', 'paymentpurpose',
+    'назначение', 'назначениеплатежа', 'цельплатежа', 'описание', 'описаниеоперации', 'комментарий',
+  ],
+  id: [
+    'id', 'identifier', 'externalid', 'externalidoperation',
+    'ид', 'идентификатор', 'внешнийид', 'внешнийid', 'внешнийидентификатор',
+    'уникальныйидентификатор', 'уникальныйid',
+  ],
+};
+
+const ROLE_BY_HEADER = new Map();
+for (const [role, aliases] of Object.entries(HEADER_GROUPS)) {
+  for (const alias of aliases) ROLE_BY_HEADER.set(normalizeHeader(alias), role);
+}
+
+function detectDelimiter(text) {
+  const firstLine = text.split('\n').find(line => line.trim() !== '');
+  if (firstLine === undefined) lineError(1, 'Файл пуст.');
+  const counts = { ';': 0, '\t': 0, ',': 0 };
+  let quoted = false;
+  for (let index = 0; index < firstLine.length; index += 1) {
+    const char = firstLine[index];
+    if (char === '"') {
+      if (quoted && firstLine[index + 1] === '"') index += 1;
+      else quoted = !quoted;
+    } else if (!quoted && Object.hasOwn(counts, char)) {
+      counts[char] += 1;
+    }
+  }
+  let delimiter = '';
+  let best = 0;
+  for (const candidate of [';', '\t', ',']) {
+    if (counts[candidate] > best) {
+      best = counts[candidate];
+      delimiter = candidate;
+    }
+  }
+  if (!delimiter) lineError(1, 'Не найден разделитель CSV: ожидается ;, табуляция или запятая.');
+  return delimiter;
+}
+
+function parseCsvRecords(text, delimiter) {
+  const records = [];
+  let record = [];
+  let field = '';
+  let state = 'start';
+  let line = 1;
+  let recordLine = 1;
+  const finishRecord = () => {
+    record.push(field.trim());
+    field = '';
+    state = 'start';
+    if (!(record.length === 1 && record[0] === '')) records.push({ fields: record, line: recordLine });
+    record = [];
+  };
+  for (let index = 0; index < text.length; index += 1) {
+    const char = text[index];
+    if (state === 'quoted') {
+      if (char === '"') {
+        if (text[index + 1] === '"') {
+          field += '"';
+          index += 1;
+        } else {
+          state = 'closed';
+        }
+      } else {
+        field += char;
+        if (char === '\n') line += 1;
+      }
+    } else if (state === 'closed') {
+      if (char === delimiter) {
+        record.push(field.trim());
+        field = '';
+        state = 'start';
+      } else if (char === '\n') {
+        finishRecord();
+        line += 1;
+        recordLine = line;
+      } else if (char === ' ' || char === '\t' || char === '\u00a0') {
+        // Допускаем пробелы между закрывающей кавычкой и разделителем.
+      } else {
+        lineError(line, 'После закрывающей кавычки нужен разделитель столбцов.');
+      }
+    } else if (char === '"') {
+      if (state === 'plain' && field.trim() !== '') lineError(line, 'Кавычка внутри поля должна быть удвоена в кавычках.');
+      field = '';
+      state = 'quoted';
+    } else if (char === delimiter) {
+      record.push(field.trim());
+      field = '';
+      state = 'start';
+    } else if (char === '\n') {
+      finishRecord();
+      line += 1;
+      recordLine = line;
+    } else {
+      field += char;
+      if (state === 'start') state = 'plain';
+    }
+  }
+  if (state === 'quoted') lineError(recordLine, 'Поле в кавычках не закрыто.');
+  if (state !== 'start' || record.length > 0 || field !== '') finishRecord();
+  return records;
+}
+
+function parseCsv(text) {
+  const delimiter = detectDelimiter(text);
+  const records = parseCsvRecords(text, delimiter);
+  if (!records.length) lineError(1, 'Нет строки заголовка.');
+  const header = records.shift();
+  const columns = {};
+  for (let index = 0; index < header.fields.length; index += 1) {
+    const title = header.fields[index];
+    const role = ROLE_BY_HEADER.get(normalizeHeader(title));
+    if (!role) continue;
+    if (columns[role] !== undefined) lineError(header.line, `Заголовок «${title}» повторяет столбец ${role}.`);
+    columns[role] = index;
+  }
+  if (columns.date === undefined) lineError(header.line, 'Не найден заголовок даты.');
+  const cardFormat = ['описаниеоперации','описание','description'].includes(normalizeHeader(header.fields[columns.memo] || ''));
+  if (columns.party === undefined && !cardFormat) lineError(header.line, 'Не найден заголовок контрагента.');
+  if (columns.memo === undefined) lineError(header.line, 'Не найден заголовок назначения.');
+  const signed = columns.amount !== undefined;
+  const split = columns.debit !== undefined || columns.credit !== undefined;
+  if (signed && split) lineError(header.line, 'Укажите либо один столбец суммы, либо столбцы дебет и кредит.');
+  if (!signed && !(columns.debit !== undefined && columns.credit !== undefined)) {
+    lineError(header.line, 'Нужен столбец суммы со знаком или оба столбца дебет и кредит.');
+  }
+  const rows = [];
+  for (const record of records) {
+    const line = record.line;
+    if (record.fields.length !== header.fields.length) {
+      lineError(line, `Число полей ${record.fields.length} не совпадает с заголовком (${header.fields.length}).`);
+    }
+    const value = role => record.fields[columns[role]] ?? '';
+    if (columns.currency !== undefined && !/^(RUB|RUR|643|810|₽|руб\.?|рубли)$/i.test(value('currency').trim())) lineError(line, 'Допускаются только рубли.');
+    if (columns.status !== undefined && !/^(ok|исполнено?|успешно|проведено|выполнено|completed|success)$/i.test(value('status').trim())) lineError(line, 'Оставьте только проведённые платежи с подтверждённым статусом.');
+    const date = parseDate(cardFormat ? value('date').trim().replace(/\s+(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/, '') : value('date'), line);
+    const party = value('party').trim();
+    if (!party && !(cardFormat && value('memo').trim())) lineError(line, 'Не заполнен контрагент.');
+    const memo = value('memo').trim();
+    let amount;
+    if (signed) {
+      amount = parseRub(value('amount'), line, 'Сумма');
+      if (amount === 0) lineError(line, 'Сумма операции не может быть нулевой.');
+    } else {
+      const debitRaw = value('debit').trim();
+      const creditRaw = value('credit').trim();
+      const debit = debitRaw ? parseRub(debitRaw, line, 'Дебет') : 0;
+      const credit = creditRaw ? parseRub(creditRaw, line, 'Кредит') : 0;
+      if (debit < 0 || credit < 0) lineError(line, 'В столбцах дебет и кредит укажите положительные суммы.');
+      if (debit !== 0 && credit !== 0) lineError(line, 'Заполнен и дебет, и кредит: непонятно направление операции.');
+      if (debit === 0 && credit === 0) lineError(line, 'Не указана сумма операции в дебете или кредите.');
+      amount = credit !== 0 ? credit : -debit;
+    }
+    const rawId = columns.id === undefined ? '' : value('id').trim();
+    rows.push({ date, amount, party, memo, externalId: rawId || null });
+  }
+  if (!rows.length) lineError(header.line, 'В выписке нет операций.');
+  return rows;
+}
+
+const DOCUMENT_FIELDS = new Set([
+  'Номер', 'Дата', 'Сумма', 'ПлательщикСчет', 'ПолучательСчет',
+  'ДатаСписано', 'ДатаПоступило', 'Плательщик', 'Плательщик1',
+  'Получатель', 'Получатель1', 'НазначениеПлатежа', 'НазначениеПлатежа1',
+  'УникальныйИдентификатор', 'УникальныйИдентификаторДокумента',
+  'ИдДокумента', 'Идентификатор',
+]);
+
+function parseDocument(doc, account, startLine) {
+  const required = key => {
+    const item = doc.get(key);
+    if (!item || !item.value) lineError(item?.line ?? startLine, `В документе отсутствует поле «${key}».`);
+    return item;
+  };
+  const payer = required('ПлательщикСчет');
+  const recipient = required('ПолучательСчет');
+  const payerIsUs = payer.value.trim() === account;
+  const recipientIsUs = recipient.value.trim() === account;
+  if (payerIsUs === recipientIsUs) {
+    lineError(startLine, 'У операции должна быть ровно одна сторона со счётом выписки.');
+  }
+  const incoming = recipientIsUs;
+  const dateKey = incoming ? 'ДатаПоступило' : 'ДатаСписано';
+  const date = parseDate(required(dateKey).value, required(dateKey).line, dateKey === 'ДатаПоступило' ? 'Дата поступления' : 'Дата списания');
+  const sum = required('Сумма');
+  const magnitude = parseRub(sum.value, sum.line, 'Сумма');
+  if (magnitude <= 0) lineError(sum.line, 'Сумма документа должна быть положительной; направление определяется по счёту.');
+
+  const partyKeys = incoming ? ['Плательщик1', 'Плательщик'] : ['Получатель1', 'Получатель'];
+  const partyItem = partyKeys.map(key => doc.get(key)).find(item => item && item.value.trim());
+  if (!partyItem) lineError(startLine, `Не заполнен контрагент (${incoming ? 'плательщик' : 'получатель'}).`);
+  const memoItem = ['НазначениеПлатежа', 'НазначениеПлатежа1']
+    .map(key => doc.get(key)).find(item => item && item.value.trim());
+  if (!memoItem) lineError(startLine, 'Не заполнено назначение платежа.');
+
+  let externalId = null;
+  for (const key of ['УникальныйИдентификатор', 'УникальныйИдентификаторДокумента', 'ИдДокумента', 'Идентификатор']) {
+    const item = doc.get(key);
+    if (item && item.value.trim()) {
+      externalId = item.value.trim();
+      break;
+    }
+  }
+  return {
+    date,
+    amount: incoming ? magnitude : -magnitude,
+    party: partyItem.value.trim(),
+    memo: memoItem.value.trim(),
+    externalId,
+  };
+}
+
+function parseOneC(text) {
+  const lines = text.split('\n');
+  let account = '';
+  let voucher = null;
+  let documentStart = 0;
+  let inAccountSection = false;
+  let ended = false;
+  const rows = [];
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = index + 1;
+    const raw = lines[index].trim();
+    if (!raw) continue;
+    if (index === 0 && raw === '1CClientBankExchange') continue;
+    if (ended) lineError(line, 'Найдены данные после КонецФайла.');
+    if (raw === 'КонецФайла') {
+      if (voucher || inAccountSection) lineError(line, 'Перед концом файла не закрыта секция.');
+      ended = true;
+      continue;
+    }
+    if (raw === 'СекцияРасчСчет') {
+      if (voucher || inAccountSection) lineError(line, 'Не закрыта предыдущая секция.');
+      inAccountSection = true;
+      continue;
+    }
+    if (raw === 'КонецРасчСчет') {
+      if (!inAccountSection) lineError(line, 'Нет начала секции счёта.');
+      inAccountSection = false;
+      continue;
+    }
+    if (raw === 'КонецДокумента') {
+      if (!voucher) lineError(line, 'Нет начала документа.');
+      rows.push(parseDocument(voucher, account, documentStart));
+      voucher = null;
+      continue;
+    }
+    const equals = raw.indexOf('=');
+    if (equals < 1) lineError(line, 'Ожидается поле формата 1С «Имя=Значение».');
+    const key = raw.slice(0, equals).trim();
+    const value = raw.slice(equals + 1).trim();
+    if (/^Валюта(Счета|Операции)?$/i.test(key) && !/^(RUB|RUR|643|810|₽|руб\.?)$/i.test(value)) lineError(line, 'Допускаются только рубли.');
+    if (key === 'СекцияДокумент') {
+      if (!value || voucher || inAccountSection) lineError(line, 'Проверьте начало документа и конец предыдущей секции.');
+      if (!account) lineError(line, 'В заголовке нужен РасчСчет выписки.');
+      voucher = new Map();
+      documentStart = line;
+      continue;
+    }
+    if (key === 'РасчСчет') {
+      if (!value) lineError(line, 'Пустой РасчСчет выписки.');
+      if (account && account !== value) lineError(line, 'Выписка должна содержать один счёт.');
+      if (voucher) lineError(line, 'РасчСчет не может быть полем внутри документа.');
+      account = value;
+      continue;
+    }
+    if (voucher) {
+      if (voucher.has(key)) lineError(line, `Поле «${key}» документа указано дважды.`);
+      voucher.set(key, { value, line });
+      continue;
+    }
+    if (inAccountSection) continue;
+    if (DOCUMENT_FIELDS.has(key)) lineError(line, `Поле операции «${key}» вне секции документа.`);
+    // Header metadata (version, encoding, sender, statement dates) is not part of an operation.
+  }
+  if (!ended) {
+    const last = lines.length > 1 && lines.at(-1).trim() === '' ? lines.length - 1 : lines.length;
+    lineError(Math.max(1, last), 'Выписка оборвана: отсутствует КонецФайла.');
+  }
+  if (voucher || inAccountSection) lineError(Math.max(1, lines.length), 'Не закрыта секция документа или счёта.');
+  if (!rows.length) lineError(1, 'В выписке нет операций.');
+  return rows;
+}
+
+function parseBank(text) {
+  const normalized = normalizeText(text);
+  return /^1CClientBankExchange[ \t]*(?:\n|$)/.test(normalized)
+    ? parseOneC(normalized)
+    : parseCsv(normalized);
+}
+
+return {parseBank};})();
+modules.chart=(()=>{
+function mountTurnover(root, { entries, today, start } = {}) {
+  const doc = root && (root.ownerDocument || (typeof document !== 'undefined' ? document : null));
+  if (!root || !doc || typeof doc.createElement !== 'function') {
+    throw new TypeError('mountTurnover требует DOM-контейнер root.');
+  }
+
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const RANGES = [7, 30, 90];
+  const ISO_RE = /^\d{4}-\d{2}-\d{2}$/;
+  const MONTHS_SHORT = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+
+  const compact = root.clientWidth > 0 && root.clientWidth < 540;
+  const CHART_W = compact ? 340 : 680;
+  const CHART_H = compact ? 176 : 232;
+  const PAD_LEFT = 58;
+  const PAD_RIGHT = 16;
+  const PAD_TOP = 18;
+  const PAD_BOTTOM = 34;
+  const PLOT_W = CHART_W - PAD_LEFT - PAD_RIGHT;
+  const PLOT_H = CHART_H - PAD_TOP - PAD_BOTTOM;
+
+  const CSS = `
+.ft-chart {
+  --ft-bg: var(--bg, #f6f6fa);
+  --ft-ink: var(--ink, #14131b);
+  --ft-card: var(--card, #ffffff);
+  --ft-muted: var(--muted, #646473);
+  --ft-line: var(--line, #e5e4ed);
+  --ft-accent: var(--accent, #6142df);
+  --ft-violet: var(--violet, #5938c7);
+  --ft-tint: var(--tint, #eeebff);
+  --ft-green: var(--green, #087458);
+  --ft-bad: var(--bad, #b23b24);
+  --ft-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  color: var(--ft-ink);
+  background: var(--ft-card);
+  border: 1px solid var(--ft-line);
+  border-radius: 22px;
+  padding: 20px 20px 18px;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", system-ui, Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  overflow-x: clip;
+  overflow-wrap: anywhere;
+}
+
+.ft-chart,
+.ft-chart *,
+.ft-chart *::before,
+.ft-chart *::after {
+  box-sizing: border-box;
+}
+
+.ft-chart__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.ft-chart__title-wrap {
+  min-width: 0;
+  flex: 1 1 200px;
+}
+
+.ft-chart__title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.22;
+  letter-spacing: -0.025em;
+  color: var(--ft-ink);
+}
+
+.ft-chart__subtitle {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  color: var(--ft-muted);
+}
+
+.ft-chart__ranges {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--ft-bg);
+  border: 1px solid var(--ft-line);
+  flex: none;
+}
+
+.ft-chart__range-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 58px;
+  padding: 0 12px;
+  margin: 0;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ft-muted);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 620;
+  line-height: 1;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity 150ms var(--ft-ease), transform 150ms var(--ft-ease), background-color 150ms var(--ft-ease);
+}
+
+.ft-chart__range-btn[aria-pressed="true"] {
+  background: var(--ft-accent);
+  color: #ffffff;
+}
+
+.ft-chart__range-btn:active {
+  transform: scale(0.97);
+  opacity: 0.86;
+  transition-duration: 0ms;
+}
+
+.ft-chart__range-btn:focus-visible {
+  outline: 3px solid var(--ft-violet);
+  outline-offset: 2px;
+}
+
+.ft-chart__kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.ft-chart__kpi {
+  min-width: 0;
+  padding: 12px 13px;
+  border-radius: 14px;
+  background: var(--ft-bg);
+  border: 1px solid var(--ft-line);
+}
+
+.ft-chart__kpi--total {
+  background: var(--ft-tint);
+  border-color: var(--ft-line);
+}
+
+.ft-chart__kpi-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ft-muted);
+}
+
+.ft-chart__kpi-value {
+  display: block;
+  margin-top: 4px;
+  font-size: clamp(16px, 2vw, 21px);
+  font-weight: 720;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+  color: var(--ft-ink);
+  overflow-wrap: anywhere;
+}
+
+.ft-chart__kpi-value--in {
+  color: var(--ft-green);
+}
+
+.ft-chart__kpi-value--out {
+  color: var(--ft-bad);
+}
+
+.ft-chart__kpi-value--total {
+  color: var(--ft-violet);
+}
+
+.ft-chart__kpi-value--empty {
+  color: var(--ft-muted);
+  font-weight: 600;
+}
+
+.ft-chart__swatch {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  flex: none;
+}
+
+.ft-chart__swatch--total {
+  background: var(--ft-violet);
+}
+
+.ft-chart__swatch--in {
+  background: var(--ft-green);
+}
+
+.ft-chart__swatch--out {
+  background: var(--ft-bad);
+}
+
+.ft-chart__swatch--missing {
+  background: transparent;
+  border: 1.5px dashed var(--ft-muted);
+}
+
+.ft-chart__plot {
+  width: 100%;
+  min-width: 0;
+  margin-bottom: 12px;
+  animation: ft-chart-fade 160ms ease-out both;
+}
+
+@keyframes ft-chart-fade {
+  from {
+    opacity: 0.4;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ft-chart__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.ft-chart__grid-line {
+  stroke: var(--ft-line);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+}
+
+.ft-chart__base-line {
+  stroke: var(--ft-line);
+  stroke-width: 1.25;
+}
+
+.ft-chart__axis-label {
+  fill: var(--ft-muted);
+  font-size: 11px;
+  font-family: inherit;
+}
+
+.ft-chart__bar-in {
+  fill: var(--ft-green);
+  opacity: 0.88;
+}
+
+.ft-chart__bar-out {
+  fill: var(--ft-bad);
+  opacity: 0.86;
+}
+
+.ft-chart__missing-mark {
+  stroke: var(--ft-muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 2 3;
+  opacity: 0.65;
+}
+
+.ft-chart__line {
+  fill: none;
+  stroke: var(--ft-violet);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ft-chart__dot {
+  fill: var(--ft-violet);
+  stroke: var(--ft-card);
+  stroke-width: 2;
+}
+
+.ft-chart__dot--active {
+  fill: var(--ft-accent);
+  stroke: var(--ft-card);
+  stroke-width: 2.5;
+}
+
+.ft-chart__highlight {
+  fill: var(--ft-tint);
+  opacity: 0.85;
+}
+
+.ft-chart__hit {
+  fill: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ft-chart__hit:focus {
+  outline: none;
+}
+
+.ft-chart__hit:focus-visible {
+  outline: 2.5px solid var(--ft-violet);
+  outline-offset: -2px;
+}
+
+.ft-chart__detail {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--ft-tint);
+  border: 1px solid var(--ft-line);
+  margin-bottom: 12px;
+  min-height: 76px;
+}
+
+.ft-chart__detail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.ft-chart__detail-date {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ft-ink);
+}
+
+.ft-chart__detail-tag {
+  font-size: 11.5px;
+  font-weight: 650;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--ft-card);
+  color: var(--ft-muted);
+  border: 1px solid var(--ft-line);
+}
+
+.ft-chart__detail-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px 12px;
+  margin: 0;
+  padding: 0;
+}
+
+.ft-chart__detail-item {
+  min-width: 0;
+}
+
+.ft-chart__detail-item dt {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--ft-muted);
+}
+
+.ft-chart__detail-item dd {
+  margin: 2px 0 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ft-ink);
+  overflow-wrap: anywhere;
+}
+
+.ft-chart__detail-item dd.ft-chart__val-in {
+  color: var(--ft-green);
+}
+
+.ft-chart__detail-item dd.ft-chart__val-out {
+  color: var(--ft-bad);
+}
+
+.ft-chart__detail-item dd.ft-chart__val-total {
+  color: var(--ft-violet);
+}
+
+.ft-chart__detail-item dd.ft-chart__val-empty {
+  color: var(--ft-muted);
+  font-weight: 550;
+}
+
+.ft-chart__detail-note {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--ft-muted);
+}
+
+.ft-chart__legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12.5px;
+  color: var(--ft-muted);
+}
+
+.ft-chart__legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ft-chart__foot {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ft-muted);
+}
+
+.ft-chart__empty {
+  padding: 26px 16px;
+  border-radius: 14px;
+  background: var(--ft-bg);
+  border: 1px dashed var(--ft-line);
+  text-align: center;
+  margin-bottom: 12px;
+}
+
+.ft-chart__empty strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ft-ink);
+  margin-bottom: 4px;
+}
+
+.ft-chart__empty p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ft-muted);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ft-chart__range-btn:hover {
+    color: var(--ft-ink);
+  }
+  .ft-chart__range-btn[aria-pressed="true"]:hover {
+    color: #ffffff;
+    opacity: 0.92;
+  }
+}
+
+@media (max-width: 520px) {
+  .ft-chart__title-wrap { flex: none; }
+  .ft-chart {
+    padding: 16px 14px 14px;
+    border-radius: 18px;
+  }
+  .ft-chart__head {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .ft-chart__ranges {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .ft-chart__range-btn {
+    width: 100%;
+    min-width: 0;
+    padding: 0 6px;
+  }
+  .ft-chart__kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .ft-chart__kpi--total {
+    grid-column: 1 / -1;
+  }
+  .ft-chart__detail-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ft-chart__detail-item--total {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ft-chart__plot {
+    animation: none;
+  }
+  .ft-chart__range-btn {
+    transition: none;
+  }
+  .ft-chart__range-btn:active {
+    transform: none;
+    opacity: 0.86;
+  }
+}
+`;
+
+  function el(tag, attrs, text) {
+    const node = doc.createElement(tag);
+    if (attrs) {
+      for (const [k, v] of Object.entries(attrs)) {
+        if (v === undefined || v === null || v === false) continue;
+        if (k === 'class') node.className = String(v);
+        else node.setAttribute(k, v === true ? '' : String(v));
+      }
+    }
+    if (text !== undefined && text !== null) node.textContent = String(text);
+    return node;
+  }
+
+  function svgEl(tag, attrs, text) {
+    const node = typeof doc.createElementNS === 'function'
+      ? doc.createElementNS(SVG_NS, tag)
+      : doc.createElement(tag);
+    if (attrs) {
+      for (const [k, v] of Object.entries(attrs)) {
+        if (v === undefined || v === null || v === false) continue;
+        node.setAttribute(k, v === true ? '' : String(v));
+      }
+    }
+    if (text !== undefined && text !== null) node.textContent = String(text);
+    return node;
+  }
+
+  function clearNode(node) {
+    if (typeof node.replaceChildren === 'function') {
+      node.replaceChildren();
+      return;
+    }
+    while (node.firstChild) node.removeChild(node.firstChild);
+  }
+
+  function isIsoDate(value) {
+    if (typeof value !== 'string' || !ISO_RE.test(value)) return false;
+    const [y, m, d] = value.split('-').map(Number);
+    const dt = new Date(Date.UTC(y, m - 1, d));
+    return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+  }
+
+  function shiftIso(iso, deltaDays) {
+    const [y, m, d] = iso.split('-').map(Number);
+    const dt = new Date(Date.UTC(y, m - 1, d + deltaDays));
+    return dt.toISOString().slice(0, 10);
+  }
+
+  function formatDayShort(iso) {
+    const [, m, d] = iso.split('-').map(Number);
+    return `${d} ${MONTHS_SHORT[m - 1]}`;
+  }
+
+  function formatDayFull(iso) {
+    const [y, m, d] = iso.split('-').map(Number);
+    return `${d} ${MONTHS_SHORT[m - 1]} ${y}`;
+  }
+
+  function safeAdd(a, b) {
+    const next = a + b;
+    if (!Number.isSafeInteger(next)) {
+      throw new RangeError('Сумма превышает безопасный диапазон расчёта.');
+    }
+    return next;
+  }
+
+  function formatKopeks(value) {
+    if (value === null || value === undefined) return 'Нет данных';
+    const abs = Math.abs(value);
+    const rub = Math.floor(abs / 100);
+    const kop = abs % 100;
+    const sign = value < 0 ? '−' : '';
+    const grouped = String(rub).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
+    return kop ? `${sign}${grouped},${String(kop).padStart(2, '0')} ₽` : `${sign}${grouped} ₽`;
+  }
+
+  function formatAxisValue(kopeks) {
+    const rub = kopeks / 100;
+    if (rub === 0) return '0';
+    if (rub >= 1000000) {
+      const m = rub / 1000000;
+      const text = m >= 10 ? String(Math.round(m)) : String(Math.round(m * 10) / 10).replace('.', ',');
+      return `${text} млн`;
+    }
+    if (rub >= 1000) {
+      const k = rub / 1000;
+      const text = k >= 10 ? String(Math.round(k)) : String(Math.round(k * 10) / 10).replace('.', ',');
+      return `${text} тыс.`;
+    }
+    return String(Math.round(rub));
+  }
+
+  function niceMax(rawMax) {
+    if (rawMax <= 0) return 0;
+    const steps = 4;
+    const rawStep = rawMax / steps;
+    const exp = Math.floor(Math.log10(rawStep));
+    const base = 10 ** exp;
+    const frac = rawStep / base;
+    let niceFrac = 10;
+    if (frac <= 1) niceFrac = 1;
+    else if (frac <= 2) niceFrac = 2;
+    else if (frac <= 2.5) niceFrac = 2.5;
+    else if (frac <= 5) niceFrac = 5;
+    return niceFrac * base * steps;
+  }
+
+  function normalizeInputs() {
+    if (!isIsoDate(today)) {
+      return { valid: false, reason: 'Не задана дата отсчёта.' };
+    }
+    if (!Array.isArray(entries)) {
+      return { valid: false, reason: 'Журнал операций ещё не передан.' };
+    }
+    if (start !== undefined && start !== null && start !== '') {
+      if (!isIsoDate(start)) {
+        return { valid: false, reason: 'Некорректная дата начала учёта.' };
+      }
+      if (start > today) {
+        return { valid: false, reason: 'Дата начала учёта позже сегодняшнего дня.' };
+      }
+    }
+
+    const byDay = new Map();
+    let minEntryDate = null;
+    let overflow = false;
+
+    for (const item of entries) {
+      if (!item || typeof item !== 'object') continue;
+      if (!isIsoDate(item.date) || item.date > today) continue;
+      if (item.kind !== 'in' && item.kind !== 'out' && item.kind !== 'transfer') continue;
+      if (!Number.isSafeInteger(item.amount) || item.amount <= 0) continue;
+
+      if (minEntryDate === null || item.date < minEntryDate) {
+        minEntryDate = item.date;
+      }
+
+      let bucket = byDay.get(item.date);
+      if (!bucket) {
+        bucket = { inAmount: 0, outAmount: 0, transferAmount: 0, transferCount: 0, opCount: 0 };
+        byDay.set(item.date, bucket);
+      }
+
+      try {
+        if (item.kind === 'in') {
+          bucket.inAmount = safeAdd(bucket.inAmount, item.amount);
+          bucket.opCount += 1;
+        } else if (item.kind === 'out') {
+          bucket.outAmount = safeAdd(bucket.outAmount, item.amount);
+          bucket.opCount += 1;
+        } else {
+          bucket.transferAmount = safeAdd(bucket.transferAmount, item.amount);
+          bucket.transferCount += 1;
+        }
+      } catch {
+        overflow = true;
+      }
+    }
+
+    if (overflow) {
+      return { valid: false, reason: 'Сумма операций превышает безопасный предел расчёта.' };
+    }
+
+    const trackedStart =
+      start !== undefined && start !== null && start !== ''
+        ? start
+        : minEntryDate;
+
+    return { valid: true, byDay, trackedStart, today };
+  }
+
+  function buildSeries(stateData, range) {
+    if (!stateData.valid) {
+      return {
+        valid: false,
+        reason: stateData.reason,
+        range,
+        days: [],
+        trackedDays: 0,
+        hasMissingDays: true,
+        totalIn: null,
+        totalOut: null,
+        totalTurnover: null,
+        transferCount: 0,
+        transferAmount: 0,
+        maxAmount: 0,
+        windowStart: null,
+        windowEnd: null,
+      };
+    }
+
+    const windowStart = shiftIso(stateData.today, -(range - 1));
+    const days = [];
+    let trackedDays = 0;
+    let hasMissingDays = false;
+    let totalIn = 0;
+    let totalOut = 0;
+    let transferCount = 0;
+    let transferAmount = 0;
+    let maxAmount = 0;
+
+    for (let i = 0; i < range; i += 1) {
+      const date = shiftIso(windowStart, i);
+      const hasData = stateData.trackedStart !== null && date >= stateData.trackedStart;
+      if (!hasData) {
+        hasMissingDays = true;
+        days.push({
+          date,
+          hasData: false,
+          inAmount: null,
+          outAmount: null,
+          turnover: null,
+          transferCount: 0,
+          transferAmount: 0,
+          opCount: 0,
+        });
+        continue;
+      }
+
+      trackedDays += 1;
+      const raw = stateData.byDay.get(date);
+      const inAmount = raw ? raw.inAmount : 0;
+      const outAmount = raw ? raw.outAmount : 0;
+      const turnover = safeAdd(inAmount, outAmount);
+      const tCount = raw ? raw.transferCount : 0;
+      const tAmount = raw ? raw.transferAmount : 0;
+      const opCount = raw ? raw.opCount : 0;
+
+      totalIn = safeAdd(totalIn, inAmount);
+      totalOut = safeAdd(totalOut, outAmount);
+      transferCount += tCount;
+      transferAmount = safeAdd(transferAmount, tAmount);
+      if (turnover > maxAmount) maxAmount = turnover;
+
+      days.push({
+        date,
+        hasData: true,
+        inAmount,
+        outAmount,
+        turnover,
+        transferCount: tCount,
+        transferAmount: tAmount,
+        opCount,
+      });
+    }
+
+    const totalTurnover = trackedDays > 0 ? safeAdd(totalIn, totalOut) : null;
+
+    return {
+      valid: true,
+      range,
+      days,
+      trackedDays,
+      hasMissingDays,
+      totalIn: trackedDays > 0 ? totalIn : null,
+      totalOut: trackedDays > 0 ? totalOut : null,
+      totalTurnover,
+      transferCount,
+      transferAmount,
+      maxAmount,
+      windowStart,
+      windowEnd: stateData.today,
+      trackedStart: stateData.trackedStart,
+    };
+  }
+
+  function pickLabelIndices(length) {
+    if (length <= 7 && !compact) {
+      return Array.from({ length }, (_, i) => i);
+    }
+    const target = compact ? 4 : 6;
+    const step = (length - 1) / (target - 1);
+    const out = new Set([0, length - 1]);
+    for (let i = 1; i < target - 1; i += 1) {
+      out.add(Math.round(i * step));
+    }
+    return [...out].sort((a, b) => a - b);
+  }
+
+  function dayAriaLabel(day) {
+    const label = formatDayFull(day.date);
+    if (!day.hasData) return `${label}: нет данных`;
+    const parts = [
+      `${label}`,
+      `оборот ${formatKopeks(day.turnover)}`,
+      `поступления ${formatKopeks(day.inAmount)}`,
+      `списания ${formatKopeks(day.outAmount)}`,
+    ];
+    if (day.transferCount > 0) {
+      parts.push(`исключены переводы ${formatKopeks(day.transferAmount)}`);
+    }
+    return parts.join(', ');
+  }
+
+  function findAttrTarget(node, attr) {
+    let cur = node;
+    while (cur && cur !== section) {
+      if (typeof cur.getAttribute === 'function' && cur.getAttribute(attr) !== null) {
+        return cur;
+      }
+      cur = cur.parentNode || null;
+    }
+    return null;
+  }
+
+  const parsed = normalizeInputs();
+  let currentRange = 30;
+  let currentSeries = buildSeries(parsed, currentRange);
+  let selectedDate = parsed.valid ? parsed.today : null;
+  let previewDate = null;
+  let destroyed = false;
+
+  const styleEl = el('style', { 'data-ft-chart-style': 'true' }, CSS);
+  const section = el('section', {
+    class: 'ft-chart',
+    role: 'region',
+    'aria-label': 'Оборот по дням',
+  });
+
+  let detailEl = null;
+  let highlightRect = null;
+  let activeDot = null;
+  let dayCoords = new Map();
+  let hitRects = new Map();
+
+  function updateDetail(day) {
+    if (!detailEl) return;
+    clearNode(detailEl);
+    if (!day) {
+      detailEl.appendChild(el('p', { class: 'ft-chart__detail-note' }, 'Нет данных для выбранного периода.'));
+      return;
+    }
+
+    const head = el('div', { class: 'ft-chart__detail-head' });
+    head.appendChild(el('span', { class: 'ft-chart__detail-date' }, formatDayFull(day.date)));
+
+    let tagText = 'Выбрано';
+    if (previewDate && previewDate === day.date && previewDate !== selectedDate) {
+      tagText = 'Предпросмотр';
+    } else if (parsed.valid && day.date === parsed.today) {
+      tagText = 'Сегодня';
+    } else if (!day.hasData) {
+      tagText = 'До начала учёта';
+    }
+    head.appendChild(el('span', { class: 'ft-chart__detail-tag' }, tagText));
+    detailEl.appendChild(head);
+
+    const grid = el('dl', { class: 'ft-chart__detail-grid' });
+    const rows = [
+      { label: 'Оборот', value: day.hasData ? formatKopeks(day.turnover) : 'Нет данных', cls: day.hasData ? 'ft-chart__val-total' : 'ft-chart__val-empty', itemCls: 'ft-chart__detail-item ft-chart__detail-item--total' },
+      { label: 'Поступления', value: day.hasData ? formatKopeks(day.inAmount) : 'Нет данных', cls: day.hasData ? 'ft-chart__val-in' : 'ft-chart__val-empty', itemCls: 'ft-chart__detail-item' },
+      { label: 'Списания', value: day.hasData ? formatKopeks(day.outAmount) : 'Нет данных', cls: day.hasData ? 'ft-chart__val-out' : 'ft-chart__val-empty', itemCls: 'ft-chart__detail-item' },
+    ];
+    for (const r of rows) {
+      const box = el('div', { class: r.itemCls });
+      box.appendChild(el('dt', null, r.label));
+      box.appendChild(el('dd', { class: r.cls }, r.value));
+      grid.appendChild(box);
+    }
+    detailEl.appendChild(grid);
+
+    if (!day.hasData) {
+      detailEl.appendChild(el('p', { class: 'ft-chart__detail-note' }, 'Данных за этот день нет — это не ноль.'));
+    } else if (day.transferCount > 0) {
+      detailEl.appendChild(
+        el(
+          'p',
+          { class: 'ft-chart__detail-note' },
+          `Переводы между своими счетами исключены: ${day.transferCount} шт. на ${formatKopeks(day.transferAmount)}.`
+        )
+      );
+    } else if (day.opCount === 0) {
+      detailEl.appendChild(el('p', { class: 'ft-chart__detail-note' }, 'Операций за этот день не было (0 ₽).'));
+    }
+  }
+
+  function applyHighlight(date) {
+    const coord = date ? dayCoords.get(date) : null;
+    if (highlightRect) {
+      if (coord) {
+        highlightRect.setAttribute('x', String(coord.bandX));
+        highlightRect.setAttribute('width', String(coord.bandW));
+        highlightRect.setAttribute('opacity', '0.85');
+      } else {
+        highlightRect.setAttribute('opacity', '0');
+      }
+    }
+    if (activeDot) {
+      if (coord && coord.day.hasData) {
+        activeDot.setAttribute('cx', String(coord.cx));
+        activeDot.setAttribute('cy', String(coord.cy));
+        activeDot.setAttribute('opacity', '1');
+      } else {
+        activeDot.setAttribute('opacity', '0');
+      }
+    }
+    for (const [d, rect] of hitRects.entries()) {
+      rect.setAttribute('aria-pressed', d === selectedDate ? 'true' : 'false');
+    }
+  }
+
+  function activeDayObject() {
+    const targetDate = previewDate || selectedDate;
+    if (!targetDate) return null;
+    return currentSeries.days.find((d) => d.date === targetDate) || null;
+  }
+
+  function buildHeader() {
+    const head = el('div', { class: 'ft-chart__head' });
+    const titleWrap = el('div', { class: 'ft-chart__title-wrap' });
+    titleWrap.appendChild(el('h2', { class: 'ft-chart__title' }, 'Оборот по дням'));
+    titleWrap.appendChild(
+      el('p', { class: 'ft-chart__subtitle' }, 'Поступления + списания · переводы между своими счетами исключены')
+    );
+    head.appendChild(titleWrap);
+
+    const ranges = el('div', {
+      class: 'ft-chart__ranges',
+      role: 'group',
+      'aria-label': 'Период графика',
+    });
+    for (const r of RANGES) {
+      ranges.appendChild(
+        el(
+          'button',
+          {
+            type: 'button',
+            class: 'ft-chart__range-btn',
+            'data-ft-range': String(r),
+            'aria-pressed': currentRange === r ? 'true' : 'false',
+          },
+          `${r} дней`
+        )
+      );
+    }
+    head.appendChild(ranges);
+    return head;
+  }
+
+  function buildKpis() {
+    const wrap = el('div', { class: 'ft-chart__kpis' });
+    const hasPeriodData = currentSeries.valid && currentSeries.trackedDays > 0;
+    const defs = [
+      {
+        label: 'Оборот',
+        value: hasPeriodData ? formatKopeks(currentSeries.totalTurnover) : 'Нет данных',
+        itemCls: 'ft-chart__kpi ft-chart__kpi--total',
+        valCls: hasPeriodData ? 'ft-chart__kpi-value ft-chart__kpi-value--total' : 'ft-chart__kpi-value ft-chart__kpi-value--empty',
+        swatch: 'ft-chart__swatch ft-chart__swatch--total',
+      },
+      {
+        label: 'Поступления',
+        value: hasPeriodData ? formatKopeks(currentSeries.totalIn) : 'Нет данных',
+        itemCls: 'ft-chart__kpi',
+        valCls: hasPeriodData ? 'ft-chart__kpi-value ft-chart__kpi-value--in' : 'ft-chart__kpi-value ft-chart__kpi-value--empty',
+        swatch: 'ft-chart__swatch ft-chart__swatch--in',
+      },
+      {
+        label: 'Списания',
+        value: hasPeriodData ? formatKopeks(currentSeries.totalOut) : 'Нет данных',
+        itemCls: 'ft-chart__kpi',
+        valCls: hasPeriodData ? 'ft-chart__kpi-value ft-chart__kpi-value--out' : 'ft-chart__kpi-value ft-chart__kpi-value--empty',
+        swatch: 'ft-chart__swatch ft-chart__swatch--out',
+      },
+    ];
+
+    for (const def of defs) {
+      const card = el('div', { class: def.itemCls });
+      const lbl = el('span', { class: 'ft-chart__kpi-label' });
+      lbl.appendChild(el('span', { class: def.swatch, 'aria-hidden': 'true' }));
+      lbl.appendChild(doc.createTextNode(def.label));
+      card.appendChild(lbl);
+      card.appendChild(el('strong', { class: def.valCls }, def.value));
+      wrap.appendChild(card);
+    }
+    return wrap;
+  }
+
+  function buildPlot() {
+    dayCoords = new Map();
+    hitRects = new Map();
+    highlightRect = null;
+    activeDot = null;
+
+    if (!currentSeries.valid) {
+      const empty = el('div', { class: 'ft-chart__empty' });
+      empty.appendChild(el('strong', null, 'Нет данных для графика'));
+      empty.appendChild(el('p', null, currentSeries.reason));
+      return empty;
+    }
+
+    const wrap = el('div', { class: 'ft-chart__plot' });
+    const count = currentSeries.days.length;
+    const bandW = PLOT_W / count;
+    const yMax = niceMax(currentSeries.maxAmount);
+    const baseY = PAD_TOP + PLOT_H;
+    const yFor = (val) => (yMax <= 0 ? baseY : baseY - (val / yMax) * PLOT_H);
+
+    const svgSummary =
+      currentSeries.trackedDays > 0
+        ? `Оборот за ${currentSeries.range} дней: ${formatKopeks(currentSeries.totalTurnover)}, поступления ${formatKopeks(currentSeries.totalIn)}, списания ${formatKopeks(currentSeries.totalOut)}. Переводы исключены.`
+        : `Нет данных за последние ${currentSeries.range} дней.`;
+
+    const svg = svgEl('svg', {
+      class: 'ft-chart__svg',
+      viewBox: `0 0 ${CHART_W} ${CHART_H}`,
+      role: 'img',
+      'aria-label': svgSummary,
+    });
+
+    // Grid lines & Y-axis labels
+    const ticks = yMax > 0 ? 4 : 0;
+    for (let i = 1; i <= ticks; i += 1) {
+      const val = (yMax * i) / ticks;
+      const y = yFor(val);
+      svg.appendChild(
+        svgEl('line', {
+          class: 'ft-chart__grid-line',
+          x1: String(PAD_LEFT),
+          x2: String(CHART_W - PAD_RIGHT),
+          y1: y.toFixed(1),
+          y2: y.toFixed(1),
+        })
+      );
+      svg.appendChild(
+        svgEl(
+          'text',
+          {
+            class: 'ft-chart__axis-label',
+            x: String(PAD_LEFT - 8),
+            y: (y + 4).toFixed(1),
+            'text-anchor': 'end',
+          },
+          formatAxisValue(val)
+        )
+      );
+    }
+
+    svg.appendChild(
+      svgEl('line', {
+        class: 'ft-chart__base-line',
+        x1: String(PAD_LEFT),
+        x2: String(CHART_W - PAD_RIGHT),
+        y1: baseY.toFixed(1),
+        y2: baseY.toFixed(1),
+      })
+    );
+    svg.appendChild(
+      svgEl(
+        'text',
+        {
+          class: 'ft-chart__axis-label',
+          x: String(PAD_LEFT - 8),
+          y: (baseY + 4).toFixed(1),
+          'text-anchor': 'end',
+        },
+        '0'
+      )
+    );
+
+    // Highlight strip behind bars & line
+    highlightRect = svgEl('rect', {
+      class: 'ft-chart__highlight',
+      x: String(PAD_LEFT),
+      y: String(PAD_TOP),
+      width: bandW.toFixed(2),
+      height: String(PLOT_H),
+      rx: '4',
+      opacity: '0',
+    });
+    svg.appendChild(highlightRect);
+
+    // Bars & missing-day marks
+    const pairGap = count <= 7 ? 3 : Math.min(1,bandW * 0.1);
+    const barW = Math.min(18, (bandW * 0.74 - pairGap) / 2);
+
+    const segments = [];
+    let currentSegment = [];
+
+    for (let i = 0; i < count; i += 1) {
+      const day = currentSeries.days[i];
+      const bandX = PAD_LEFT + i * bandW;
+      const cx = bandX + bandW / 2;
+
+      if (!day.hasData) {
+        if (currentSegment.length > 0) {
+          segments.push(currentSegment);
+          currentSegment = [];
+        }
+        const half = Math.min(10, bandW * 0.3);
+        svg.appendChild(
+          svgEl('line', {
+            class: 'ft-chart__missing-mark',
+            x1: (cx - half).toFixed(1),
+            x2: (cx + half).toFixed(1),
+            y1: (baseY - 2).toFixed(1),
+            y2: (baseY - 2).toFixed(1),
+          })
+        );
+        dayCoords.set(day.date, { day, bandX, bandW, cx, cy: baseY });
+        continue;
+      }
+
+      const inH = yMax > 0 ? Math.max(0, baseY - yFor(day.inAmount)) : 0;
+      const outH = yMax > 0 ? Math.max(0, baseY - yFor(day.outAmount)) : 0;
+
+      if (inH > 0) {
+        svg.appendChild(
+          svgEl('rect', {
+            class: 'ft-chart__bar-in',
+            x: (cx - barW - pairGap / 2).toFixed(2),
+            y: (baseY - inH).toFixed(2),
+            width: barW.toFixed(2),
+            height: inH.toFixed(2),
+            rx: '2',
+          })
+        );
+      }
+
+      if (outH > 0) {
+        svg.appendChild(
+          svgEl('rect', {
+            class: 'ft-chart__bar-out',
+            x: (cx + pairGap / 2).toFixed(2),
+            y: (baseY - outH).toFixed(2),
+            width: barW.toFixed(2),
+            height: outH.toFixed(2),
+            rx: '2',
+          })
+        );
+      }
+
+      const cy = yFor(day.turnover);
+      currentSegment.push({ cx, cy });
+      dayCoords.set(day.date, { day, bandX, bandW, cx, cy });
+    }
+
+    if (currentSegment.length > 0) segments.push(currentSegment);
+
+    // Turnover line (broken on missing-data gaps)
+    for (const seg of segments) {
+      if (seg.length >= 2) {
+        const d = seg.map((pt, idx) => `${idx === 0 ? 'M' : 'L'}${pt.cx.toFixed(1)} ${pt.cy.toFixed(1)}`).join(' ');
+        svg.appendChild(svgEl('path', { class: 'ft-chart__line', d }));
+      }
+      if (seg.length === 1 || count <= 7) {
+        for (const pt of seg) {
+          svg.appendChild(
+            svgEl('circle', {
+              class: 'ft-chart__dot',
+              cx: pt.cx.toFixed(1),
+              cy: pt.cy.toFixed(1),
+              r: '3.2',
+            })
+          );
+        }
+      }
+    }
+
+    // Active dot overlay
+    activeDot = svgEl('circle', {
+      class: 'ft-chart__dot--active',
+      cx: '0',
+      cy: '0',
+      r: '5',
+      opacity: '0',
+    });
+    svg.appendChild(activeDot);
+
+    // X-axis labels
+    const labelIndices = pickLabelIndices(count);
+    for (const idx of labelIndices) {
+      const day = currentSeries.days[idx];
+      const coord = dayCoords.get(day.date);
+      if (!coord) continue;
+      const anchor = idx === 0 && count > 7 ? 'start' : idx === count - 1 && count > 7 ? 'end' : 'middle';
+      const x = anchor === 'start' ? PAD_LEFT : anchor === 'end' ? CHART_W - PAD_RIGHT : coord.cx;
+      svg.appendChild(
+        svgEl(
+          'text',
+          {
+            class: 'ft-chart__axis-label',
+            x: x.toFixed(1),
+            y: String(CHART_H - 10),
+            'text-anchor': anchor,
+          },
+          formatDayShort(day.date)
+        )
+      );
+    }
+
+    // Interactive hit areas
+    for (let i = 0; i < count; i += 1) {
+      const day = currentSeries.days[i];
+      const coord = dayCoords.get(day.date);
+      if (!coord) continue;
+      const hit = svgEl('rect', {
+        class: 'ft-chart__hit',
+        x: coord.bandX.toFixed(2),
+        y: String(PAD_TOP),
+        width: coord.bandW.toFixed(2),
+        height: String(PLOT_H),
+        role: 'button',
+        tabindex: day.date === selectedDate ? '0' : '-1',
+        'data-ft-day': day.date,
+        'data-ft-index': String(i),
+        'aria-pressed': day.date === selectedDate ? 'true' : 'false',
+        'aria-label': dayAriaLabel(day),
+      });
+      svg.appendChild(hit);
+      hitRects.set(day.date, hit);
+    }
+
+    wrap.appendChild(svg);
+    return wrap;
+  }
+
+  function buildLegendAndFoot() {
+    const frag = el('div');
+    const legend = el('ul', { class: 'ft-chart__legend', 'aria-label': 'Легенда графика' });
+    const items = [
+      { cls: 'ft-chart__swatch ft-chart__swatch--total', text: 'Оборот (поступления + списания)' },
+      { cls: 'ft-chart__swatch ft-chart__swatch--in', text: 'Поступления' },
+      { cls: 'ft-chart__swatch ft-chart__swatch--out', text: 'Списания' },
+    ];
+    if (currentSeries.hasMissingDays) {
+      items.push({ cls: 'ft-chart__swatch ft-chart__swatch--missing', text: 'Нет данных' });
+    }
+    for (const item of items) {
+      const li = el('li', { class: 'ft-chart__legend-item' });
+      li.appendChild(el('span', { class: item.cls, 'aria-hidden': 'true' }));
+      li.appendChild(doc.createTextNode(item.text));
+      legend.appendChild(li);
+    }
+    frag.appendChild(legend);
+
+    if (currentSeries.valid) {
+      const notes = [
+        `Период: ${formatDayFull(currentSeries.windowStart)} — ${formatDayFull(currentSeries.windowEnd)}.`,
+      ];
+      if (currentSeries.trackedStart) {
+        notes.push(`Учёт с ${formatDayFull(currentSeries.trackedStart)}.`);
+      } else {
+        notes.push('Операций и даты начала учёта нет — показаны пустые данные, не ноль.');
+      }
+      if (currentSeries.transferCount > 0) {
+        notes.push(`Исключены переводы: ${currentSeries.transferCount} шт. на ${formatKopeks(currentSeries.transferAmount)}.`);
+      }
+      frag.appendChild(el('p', { class: 'ft-chart__foot' }, notes.join(' ')));
+    }
+    return frag;
+  }
+
+  function render() {
+    if (destroyed) return;
+    currentSeries = buildSeries(parsed, currentRange);
+    if (currentSeries.valid) {
+      const inWindow = currentSeries.days.some((d) => d.date === selectedDate);
+      if (!inWindow) selectedDate = currentSeries.windowEnd;
+    } else {
+      selectedDate = null;
+    }
+    previewDate = null;
+
+    clearNode(section);
+    section.appendChild(buildHeader());
+    section.appendChild(buildKpis());
+    section.appendChild(buildPlot());
+
+    detailEl = el('div', { class: 'ft-chart__detail', 'aria-live': 'polite' });
+    section.appendChild(detailEl);
+    section.appendChild(buildLegendAndFoot());
+
+    applyHighlight(selectedDate);
+    updateDetail(activeDayObject());
+  }
+
+  function updateRovingTabindex(targetDate) {
+    for (const [d, rect] of hitRects.entries()) {
+      rect.setAttribute('tabindex', d === targetDate ? '0' : '-1');
+    }
+  }
+
+  function selectDay(date) {
+    if (!date || !dayCoords.has(date)) return;
+    selectedDate = date;
+    previewDate = null;
+    updateRovingTabindex(date);
+    applyHighlight(date);
+    updateDetail(activeDayObject());
+  }
+
+  function handleClick(event) {
+    const target = event && event.target;
+    if (!target) return;
+
+    const rangeBtn = findAttrTarget(target, 'data-ft-range');
+    if (rangeBtn) {
+      const nextRange = Number(rangeBtn.getAttribute('data-ft-range'));
+      if (RANGES.includes(nextRange) && nextRange !== currentRange) {
+        currentRange = nextRange;
+        render();
+        const btn = section.querySelector(`[data-ft-range="${nextRange}"]`);
+        if (btn && typeof btn.focus === 'function') btn.focus({ preventScroll: true });
+      }
+      return;
+    }
+
+    const dayRect = findAttrTarget(target, 'data-ft-day');
+    if (dayRect) {
+      selectDay(dayRect.getAttribute('data-ft-day'));
+    }
+  }
+
+  function handleMouseOver(event) {
+    const dayRect = findAttrTarget(event && event.target, 'data-ft-day');
+    if (!dayRect) return;
+    const date = dayRect.getAttribute('data-ft-day');
+    if (date && date !== previewDate) {
+      previewDate = date;
+      applyHighlight(previewDate);
+      updateDetail(activeDayObject());
+    }
+  }
+
+  function handleMouseLeave() {
+    if (previewDate !== null) {
+      previewDate = null;
+      applyHighlight(selectedDate);
+      updateDetail(activeDayObject());
+    }
+  }
+
+  function handleFocusIn(event) {
+    const dayRect = findAttrTarget(event && event.target, 'data-ft-day');
+    if (!dayRect) return;
+    const date = dayRect.getAttribute('data-ft-day');
+    if (date) {
+      previewDate = date;
+      updateRovingTabindex(date);
+      applyHighlight(date);
+      updateDetail(activeDayObject());
+    }
+  }
+
+  function handleKeyDown(event) {
+    const dayRect = findAttrTarget(event && event.target, 'data-ft-day');
+    if (!dayRect) return;
+    const key = event && event.key;
+    const idx = Number(dayRect.getAttribute('data-ft-index'));
+    if (!Number.isInteger(idx)) return;
+
+    if (key === 'Enter' || key === ' ') {
+      if (typeof event.preventDefault === 'function') event.preventDefault();
+      selectDay(dayRect.getAttribute('data-ft-day'));
+      return;
+    }
+
+    let nextIdx = null;
+    if (key === 'ArrowLeft') nextIdx = Math.max(0, idx - 1);
+    else if (key === 'ArrowRight') nextIdx = Math.min(currentSeries.days.length - 1, idx + 1);
+    else if (key === 'Home') nextIdx = 0;
+    else if (key === 'End') nextIdx = currentSeries.days.length - 1;
+
+    if (nextIdx !== null && nextIdx !== idx) {
+      if (typeof event.preventDefault === 'function') event.preventDefault();
+      const nextDay = currentSeries.days[nextIdx];
+      const nextRect = nextDay ? hitRects.get(nextDay.date) : null;
+      if (nextRect) {
+        updateRovingTabindex(nextDay.date);
+        previewDate = nextDay.date;
+        applyHighlight(nextDay.date);
+        updateDetail(activeDayObject());
+        if (typeof nextRect.focus === 'function') nextRect.focus({ preventScroll: true });
+      }
+    }
+  }
+
+  section.addEventListener('click', handleClick);
+  section.addEventListener('mouseover', handleMouseOver);
+  section.addEventListener('mouseleave', handleMouseLeave);
+  section.addEventListener('focusin', handleFocusIn);
+  section.addEventListener('keydown', handleKeyDown);
+
+  clearNode(root);
+  root.appendChild(styleEl);
+  root.appendChild(section);
+  render();
+
+  return {
+    destroy() {
+      if (destroyed) return;
+      destroyed = true;
+      section.removeEventListener('click', handleClick);
+      section.removeEventListener('mouseover', handleMouseOver);
+      section.removeEventListener('mouseleave', handleMouseLeave);
+      section.removeEventListener('focusin', handleFocusIn);
+      section.removeEventListener('keydown', handleKeyDown);
+      clearNode(root);
+    },
+  };
+}
+
+return {mountTurnover};})();
+modules.imports=(()=>{
+const {parseBank}=modules.statements;
+const {analyse}=modules.books;
+
+function readStatement(bytes){
+  let text
+  try{text=new TextDecoder('utf-8',{fatal:true}).decode(bytes)}
+  catch{text=new TextDecoder('windows-1251').decode(bytes)}
+  const rows=parseBank(text)
+  if(rows.length>5000)throw Error('Максимум 5 000 строк. Разделите выписку по периодам.')
+  return rows
+}
+const identity=(id,date,amount)=>JSON.stringify([id,date,amount])
+const normalize=s=>s.toLowerCase().trim().replace(/\s+/g,' ')
+function previewBank(book,accountId,rows,today){
+  const signatures=new Set(),seen=new Map(),existing=new Map()
+  for(const x of book.entries){
+    signatures.add(identity(x.accountId,x.date,x.kind==='in'?x.amount:-x.amount))
+    if(x.toId)signatures.add(identity(x.toId,x.date,x.amount))
+    if(x.source==='file')existing.set(x.externalId,x)
+  }
+  const prefix='bank/'+accountId+'/'
+  return rows.map(r=>{
+    const full=[r.party,r.memo].filter(Boolean).join(' · ')
+    const memo=full.length>240?full.slice(0,239)+'…':full
+    const key=r.externalId?'id/'+r.externalId:'row/'+JSON.stringify([r.date,r.amount,normalize(r.party),normalize(r.memo)])
+    const ordinal=(seen.get(key)||0)+1
+    seen.set(key,ordinal)
+    const externalId=prefix+key+(r.externalId?'':'/'+ordinal)
+    const old=existing.get(externalId)
+    const sig=identity(accountId,r.date,r.amount)
+    const suspect=signatures.has(sig)
+    signatures.add(sig)
+    const blocked=r.date>today?'Будущая дата':Math.abs(r.amount)>999999999999?'Превышен лимит суммы':
+      r.externalId&&ordinal>1?'Повтор ID в файле':old?(old.date===r.date&&old.amount===Math.abs(r.amount)&&old.memo===memo&&
+      (old.kind==='in'||old.toId===accountId)===(r.amount>0)?'Уже загружено':'Конфликт с ранее загруженным ID'):''
+    return {...r,memo,full,externalId,blocked,suspect,selected:false,category:'Прочие / Без статьи'}
+  })
+}
+function applyBank(book,accountId,orgId,rows,today,mode=''){
+  const b=structuredClone(book)
+  const account=b.accounts.find(a=>a.id===accountId)
+  if(!account||account.kind==='cash'||(account.orgId&&account.orgId!==orgId))throw Error('Уточните организацию и счёт.')
+  const chosen=rows.filter(x=>x.selected)
+  if(!chosen.length)throw Error('Выберите операции.')
+  if(b.entries.length+chosen.length>5000)throw Error('В книге может быть до 5 000 операций.')
+  const existing=new Set(b.entries.filter(e=>e.source==='file').map(e=>e.externalId))
+  const delta=new Map()
+  const add=(id,n)=>delta.set(id,(delta.get(id)||0)+n)
+  for(const r of chosen){
+    if(r.blocked||existing.has(r.externalId)||!r.externalId.startsWith('bank/'+accountId+'/'))throw Error('Проверьте повторы и счёт.')
+    existing.add(r.externalId)
+    const other=r.category.startsWith('@')?r.category.slice(1):null
+    const positive=r.amount>0
+    b.entries.push({id:crypto.randomUUID(),date:r.date,orgId,kind:other?'transfer':positive?'in':'out',
+      accountId:other&&positive?other:accountId,toId:other?(positive?accountId:other):null,amount:Math.abs(r.amount),
+      category:other?'Перевод':r.category,source:'file',externalId:r.externalId,memo:r.memo,invoiceId:null})
+    if(r.date<book.start){
+      if(!['preserve','opening'].includes(mode))throw Error('Уточните остатки на начало периода.')
+      if(r.date<b.start)b.start=r.date
+      add(accountId,r.amount)
+      if(other)add(other,-r.amount)
+    }
+  }
+  if(mode==='preserve')for(const a of b.accounts)if(a.opening!==null&&delta.has(a.id)){
+    a.opening-=delta.get(a.id)
+    if(a.opening<0)throw Error('Расчётный начальный остаток отрицательный. Проверьте полноту выписки и выбранный способ учёта остатков.')
+  }
+  analyse(b,today)
+  return b
+}
+
+return {readStatement,previewBank,applyBank};})();
+modules.excel=(()=>{
+// Store-only ZIP. Values from the ledger are always text or numbers, never formulas.
+const encoder=new TextEncoder()
+const table=Array.from({length:256},(_,x)=>{
+  for(let i=0;i<8;i++)x=(x>>>1)^((x&1)?0xedb88320:0)
+  return x
+})
+function zip(parts){
+  const files=[],index=[]
+  let offset=0,size=0
+  function header(n,words){
+    const a=new Uint8Array(n),v=new DataView(a.buffer)
+    for(const [p,x,width] of words)v[width===2?'setUint16':'setUint32'](p,x,true)
+    return a
+  }
+  for(const [path,source] of Object.entries(parts)){
+    const name=encoder.encode(path),bytes=encoder.encode(source)
+    let crc=-1
+    for(const b of bytes)crc=(crc>>>8)^table[(crc^b)&255]
+    const fields=[[4,20,2],[12,33,2],[14,~crc],[18,bytes.length],[22,bytes.length],[26,name.length,2]]
+    files.push(header(30,[[0,0x04034b50],...fields]),name,bytes)
+    index.push(header(46,[[0,0x02014b50],[4,20,2],...fields.map(([p,x,w])=>[p+2,x,w]),[42,offset]]),name)
+    offset+=30+name.length+bytes.length
+    size+=46+name.length
+  }
+  const count=index.length/2
+  const end=header(22,[[0,0x06054b50],[8,count,2],[10,count,2],[12,size],[16,offset]])
+  return new Blob([...files,...index,end],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})
+}
+const xml=s=>String(s).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/g,'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const main='http://schemas.openxmlformats.org/spreadsheetml/2006/main'
+const rel='http://schemas.openxmlformats.org/officeDocument/2006/relationships'
+const col=i=>String.fromCharCode(65+i)
+function worksheet({title,scope,headers,rows}){
+  const cell=(v,j,n)=>{
+    const ref=col(j)+n
+    if(typeof v==='number')return `<c r="${ref}" s="2"><v>${(v/100).toFixed(2)}</v></c>`
+    if(v?.percent!=null)return `<c r="${ref}" s="3"><v>${v.percent}</v></c>`
+    return `<c r="${ref}" t="inlineStr" s="${n<=2?1:4}"><is><t xml:space="preserve">${xml(v??'—')}</t></is></c>`
+  }
+  const widths=headers.map((h,i)=>Math.min(52,Math.max(19,h.length+5,...rows.map(r=>typeof r[i]==='string'?r[i].length+3:19))))
+  const cols=widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')
+  const data=[[title+'  /  '+scope],headers,...rows].map((r,i)=>{
+    const lines=i<2?1:Math.max(...r.map((v,j)=>typeof v==='string'?Math.ceil(v.length/(widths[j]*0.8))+v.split('\n').length-1:1))
+    return `<row r="${i+1}" ht="${Math.min(400,Math.max(24,lines*17)+4)}" customHeight="1">${r.map((v,j)=>cell(v,j,i+1)).join('')}</row>`
+  }).join('')
+  const last=col(headers.length-1)
+  return `<worksheet xmlns="${main}"><sheetViews><sheetView workbookViewId="0" showGridLines="0"><pane ySplit="2" topLeftCell="A3" state="frozen"/></sheetView></sheetViews><cols>${cols}</cols><sheetData>${data}</sheetData><autoFilter ref="A2:${last}${rows.length+2}"/><mergeCells count="1"><mergeCell ref="A1:${last}1"/></mergeCells></worksheet>`
+}
+function excelFile(sheets){
+  const parts={},types=[],links=[],names=[]
+  function register(path,type){
+    types.push(`<Override PartName="/xl/${path}" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.${type}+xml"/>`)
+    links.push(`<Relationship Id="rId${links.length+1}" Type="${rel}/${type}" Target="${path}"/>`)
+  }
+  sheets.forEach((sheet,i)=>{
+    const path='worksheets/sheet'+(i+1)+'.xml'
+    register(path,'worksheet')
+    parts['xl/'+path]=worksheet(sheet)
+    names.push(`<sheet name="${xml(sheet.title)}" sheetId="${i+1}" r:id="rId${i+1}"/>`)
+  })
+  register('styles.xml','styles')
+  const relationships=body=>`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${body}</Relationships>`
+  parts['_rels/.rels']=relationships(`<Relationship Id="rId1" Type="${rel}/officeDocument" Target="xl/workbook.xml"/>`)
+  parts['xl/_rels/workbook.xml.rels']=relationships(links.join(''))
+  parts['[Content_Types].xml']=`<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>${types.join('')}</Types>`
+  parts['xl/workbook.xml']=`<workbook xmlns="${main}" xmlns:r="${rel}"><sheets>${names.join('')}</sheets></workbook>`
+  parts['xl/styles.xml']=`<styleSheet xmlns="${main}"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><color rgb="FFFFFFFF"/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF5938C7"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="5">${[0,0,4,10,0].map((n,i)=>`<xf numFmtId="${n}" fontId="${i===1?1:0}" fillId="${i===1?2:0}" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1" applyFill="1" applyFont="1"><alignment vertical="center" wrapText="${i===4?1:0}"/></xf>`).join('')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`
+  return zip(parts)
+}
+
+return {excelFile};})();
+modules.reports=(()=>{
+const {moneyTotals}=modules.money;
+
+const total=(rows,key='amount')=>rows.reduce((s,x)=>s+x[key],0)
+function stats({entries,sales,expenses}){
+  const incoming=total(entries.filter(e=>e.kind==='in')),outgoing=total(entries.filter(e=>e.kind==='out'))
+  const revenue=total(sales),missing=sales.filter(s=>s.cost===null).length
+  const cost=missing?null:total(sales,'cost'),gross=missing?null:revenue-cost
+  const overhead=total(expenses),result=missing?null:gross-overhead
+  return {incoming,outgoing,net:incoming-outgoing,transfers:total(entries.filter(e=>e.kind==='transfer')),revenue,cost,gross,overhead,result,missing,
+    margin:missing||!revenue?null:gross/revenue,profitability:missing||!revenue?null:result/revenue}
+}
+function financialReport(book,from,to,orgId=''){
+  if(from<book.start||from>to||[from,to].some(d=>!/^\d{4}-\d\d-\d\d$/.test(d)||!Number.isFinite(Date.parse(d))||new Date(d).toISOString().slice(0,10)!==d))throw Error('Проверьте границы периода.')
+  const include=x=>(!orgId||orgId===x.orgId)&&x.date<=to
+  const during=x=>include(x)&&x.date>=from
+  const byDate=(a,b)=>a.date.localeCompare(b.date)
+  const entries=book.entries.filter(during).sort(byDate)
+  const expenses=book.expenses.filter(during).sort(byDate)
+  const paid=new Map()
+  for(const e of book.entries.filter(include))if(e.invoiceId)paid.set(e.invoiceId,(paid.get(e.invoiceId)||0)+e.amount)
+  const orders=book.sales.filter(include).sort(byDate).map(s=>({...s,paid:paid.get(s.id)||0,rest:s.amount-(paid.get(s.id)||0),gross:s.cost===null?null:s.amount-s.cost}))
+  const sales=orders.filter(during), debt=total(orders,'rest')
+  const periods=new Map(),groups=new Map(),spend=new Map()
+  for(const [key,rows] of Object.entries({entries,sales,expenses}))for(const x of rows){
+    const month=x.date.slice(0,7)
+    if(!periods.has(month))periods.set(month,{entries:[],sales:[],expenses:[]})
+    periods.get(month)[key].push(x)
+    if(key==='entries'){
+      const label=x.kind+'|'+x.category
+      if(!groups.has(label))groups.set(label,{name:x.category,kind:x.kind,rows:[]})
+      groups.get(label).rows.push(x)
+    }
+    if(key==='expenses'){
+      if(!spend.has(x.name))spend.set(x.name,{name:x.name,rows:[]})
+      spend.get(x.name).rows.push(x)
+    }
+  }
+  const grouped=map=>[...map.values()].map(x=>({...x,amount:total(x.rows)})).sort((a,b)=>b.amount-a.amount)
+  const months=[...periods.keys()].sort().map(month=>({month,...stats(periods.get(month))}))
+  const balances=filter=>orgId?null:moneyTotals({...book,entries:book.entries.filter(filter)})
+  const before=balances(e=>e.date<from),after=balances(e=>e.date<=to)
+  const balancesById=new Map(book.accounts.map(a=>[a.id,{id:a.id,first:before?.balances[a.id],last:after?.balances[a.id],input:0,output:0}]))
+  for(const x of entries){
+    balancesById.get(x.accountId)[x.kind==='in'?'input':'output']+=x.amount
+    if(x.toId)balancesById.get(x.toId).input+=x.amount
+  }
+  return {from,to,orgId,entries,expenses,sales,debt,orders,groups:grouped(groups),spend:grouped(spend),months,
+    first:before?.total??null,last:after?.total??null,accounts:orgId?[]:[...balancesById.values()],...stats({entries,sales,expenses})}
+}
+function reportSheets(r,{org,account}){
+  const kind={in:'Поступление',out:'Списание',transfer:'Перевод'}
+  const source={manual:'Вручную',file:'Выписка',api:'Интеграция'}
+  const headings=['Поступления','Списания','Чистый поток','Переводы','Выручка','Себестоимость','Валовая прибыль','Маржа','Расходы','Результат','Рентабельность']
+  const pct=v=>v===null?null:{percent:v}
+  const values=x=>[x.incoming,x.outgoing,x.net,x.transfers,x.revenue,x.cost,x.gross,pct(x.margin),x.overhead,x.result,pct(x.profitability)]
+  const scope=(r.orgId?org(r.orgId):'Все организации')+'  ·  '+r.from+' — '+r.to+'  ·  ₽'
+  const sheet=(title,headers,rows)=>({title,scope,headers,rows})
+  return [
+    sheet('ДДС',['Показатель','Сумма','Расчёт'],[
+      ['На начало',r.first,r.orgId?'Только в сводном отчёте':'До первой операции периода'],
+      ['Поступления',r.incoming,'Внешние платежи'],['Списания',r.outgoing,'Внешние платежи'],
+      ['Чистый поток',r.net,'Поступления минус списания'],['На конец',r.last,'С учётом начальных остатков'],
+      ['Переводы',r.transfers,'Вне чистого потока'],...r.groups.map(g=>[kind[g.kind],g.amount,g.name])]),
+    sheet('P&L',['Показатель','Значение','Расчёт'],[
+      ['Выручка',r.revenue,'По дате отгрузки'],['Себестоимость',r.cost,r.missing?'Без себестоимости заказов — '+r.missing:'По отгруженным заказам'],
+      ['Валовая прибыль',r.gross,'Выручка минус себестоимость'],['Валовая маржа',pct(r.margin),'Доля валовой прибыли в выручке'],
+      ['Начисленные расходы',r.overhead,'Вне себестоимости'],['Результат',r.result,'Валовая прибыль минус начисленные расходы'],
+      ['Рентабельность',pct(r.profitability),'Результат / выручка'],['Долги покупателей',r.debt,'Все заказы на конец периода'],
+      ...r.spend.map(x=>['Расход',x.amount,x.name])]),
+    sheet('По месяцам',['Месяц',...headings],[...r.months.map(x=>[x.month,...values(x)]),['Итого',...values(r)]]),
+    ...(r.accounts.length?[sheet('Счета',['Счёт с переводами','Начало','Зачислено','Списано','Конец'],r.accounts.map(x=>[account(x.id),x.first,x.input,x.output,x.last]))]:[]),
+    sheet('Операции',['Дата','Организация','Вид','Статья','Счёт','Куда','Сумма','Комментарий','Источник','ID операции','Заказ'],
+      r.entries.map(e=>[e.date,org(e.orgId),kind[e.kind],e.category,account(e.accountId),e.toId?account(e.toId):'',e.amount,e.memo,source[e.source],e.externalId||e.id,e.invoiceId||''])),
+    sheet('Отгрузки',['Дата','Организация','Заказ','Выручка','Себестоимость','Валовая прибыль','Получено к концу периода','Долг','ID заказа'],r.sales.map(s=>[s.date,org(s.orgId),s.name,s.amount,s.cost,s.gross,s.paid,s.rest,s.id])),
+    sheet('Расходы',['Дата','Организация','Начислено по статье','Сумма'],r.expenses.map(x=>[x.date,org(x.orgId),x.name,x.amount])),
+    sheet('Дебиторы',['Отгрузка','Организация','Заказ','Сумма','Оплачено','Долг на конец'],r.orders.filter(s=>s.rest).map(s=>[s.date,org(s.orgId),s.name,s.amount,s.paid,s.rest]))
+  ]
+}
+
+return {financialReport,reportSheets};})();
+modules.app=(()=>{
+const {mountTurnover}=modules.chart;
+const {financialReport, reportSheets}=modules.reports;
+const {excelFile}=modules.excel;
+const {readStatement, previewBank, applyBank}=modules.imports;
+const {mountWelcome}=modules.welcome;
+const {analyse, changeBook, startBook, demoBook, kopecks, nextDay}=modules.books;
+
+const el=id=>document.getElementById(id)
+const root=el('app'),modal=el('modal'),menu=el('menu')
+const key='flowio.books.local.v1'
+const tabs=['Обзор','Деньги','Календарь','Продажи','Отчёты']
+const types={personal:'Личная карта',business:'Расчётный счёт',cash:'Общая касса',ip:'ИП',company:'ООО'}
+const icons=[
+'M3 4h7v7H3z M14 4h7v4h-7z M3 15h7v5H3z M14 12h7v8h-7z',
+'M4 5h15v4H5a2 2 0 0 1 0-4 M3 7v11a2 2 0 0 0 2 2h16V9h-3 M21 13h-6v3h6',
+'M3 6h18v15H3z M3 11h18 M8 3v5 M16 3v5 M7 15h2 M12 15h2',
+'M5 3h14v18l-4-2-3 2-3-2-4 2z M9 8h6 M9 13h4',
+'M4 4v16h17 M9 15V9 M14 15v-4 M19 15V5']
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const now=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+const date=d=>d.split('-').reverse().join('.')
+const rub=n=>n===null?'—':(n/100).toLocaleString('ru-RU',{minimumFractionDigits:n%100?2:0,maximumFractionDigits:2})+'\u00a0₽'
+const id=()=>crypto.randomUUID()
+const button=(act,label,css='',ref='')=>`<button type="button" data-a="${act}" data-ref="${esc(ref)}" class="${css}">${label}</button>`
+const options=rows=>rows.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join('')
+const field=(name,label,attrs='',value='')=>`<label>${label}<input name="${name}" ${attrs} value="${esc(value)}"></label>`
+const select=(name,label,rows)=>`<label>${label}<select required name="${name}">${options(rows)}</select></label>`
+const amountField=(label='Сумма, ₽',name='amount',optional=false,v='')=>field(name,label,'inputmode="decimal" maxlength="20" placeholder="'+(optional?'Можно указать позже':'0,00')+'" '+(optional?'':'required'),v)
+const note=t=>`<p class="note">${t}</p>`
+const panel=(title,inside,side='')=>`<section class="box"><div class="heading"><h2>${title}</h2>${side}</div>${inside}</section>`
+const metric=(name,value,detail,style='')=>`<section class="box metric ${style}"><small>${name}</small><strong>${value}</strong>${note(detail)}</section>`
+const row=(label,sub,value='',side='')=>`<div class="line"><div class="copy"><b>${esc(label)}</b><small>${esc(sub)}</small></div><strong>${value}</strong>${side}</div>`
+const list=(rows,empty)=>rows.join('')||note(empty)
+const uid=(xs,k)=>xs.find(x=>x.id===k)
+let book=null,work=null,snapshot=null,summary,demo=false,tab=0,previousTab=0,undo=null,workUndo=null,warning='',reportOrg='',noticeTimer
+const org=k=>{const o=uid(book.orgs,k);return o?types[o.kind]+' '+o.name:'Без организации'}
+const account=k=>{const a=uid(book.accounts,k);return a.name+' · '+(a.orgId?org(a.orgId):types[a.kind])}
+const orgOptions=()=>book.orgs.map(o=>[o.id,org(o.id)])
+const orgField=()=>select('orgId','Организация',orgOptions())
+const defaultDate=()=>field('date','Дата','type="date" required min="'+book.start+'" max="'+now()+'"',now())
+const group=(label,items)=>`<optgroup label="${label}">${options(items.map(t=>[label+' / '+t,t]))}</optgroup>`
+function categories(kind){
+  return '<label>Статья<select name="category">'+(kind==='in'?
+    group('Продажи',['Оплата','Аванс'])+group('Прочие',['Возврат от поставщика','Вклад собственника','Заём','Без статьи']):
+    group('Закупки',['Материалы','Работы','Логистика'])+group('Команда',['Зарплата','Аванс','Премии'])+group('Содержание',['Аренда','Коммунальные услуги','Подписки','Комиссии'])+group('Обязательства',['Налоги','Взносы','Проценты','Возврат займа'])+group('Прочие',['Изъятие собственника','Без статьи']))+'</select></label>'
+}
+function notify(msg){
+  el('notice').textContent=msg
+  clearTimeout(noticeTimer)
+  noticeTimer=setTimeout(()=>el('notice').textContent='',4300)
+}
+function save(next){
+  analyse(next,now())
+  if(!demo){
+    let changed=false
+    try{
+      changed=localStorage.getItem(key)!==snapshot
+      if(!changed){
+        const raw=JSON.stringify(next)
+        localStorage.setItem(key,raw)
+        snapshot=raw
+        warning=''
+      }
+    }catch{warning='Не удалось сохранить в браузере. Скачайте копию перед закрытием.'}
+    if(changed)throw Error('Книга изменилась в другой вкладке. Скачайте текущую копию и обновите страницу.')
+    work=next
+  }
+  book=next
+}
+function apply(command){
+  const next=changeBook(book,command,now()),last=book
+  save(next)
+  undo=last
+  if(tab!==4)reportOrg=''
+}
+function showIntro(){
+  book=null
+  menu.innerHTML=button('restore','Открыть копию','plain')
+  mountWelcome(root,{onStart(data){
+    try{save(startBook(data,now()));render()}catch(e){notify(e.message)}
+  },onDemo:enterDemo})
+}
+function enterDemo(){
+  savedChart=chartVisible
+  rangeStart=rangeEnd='';previousTab=tab;workUndo=undo;undo=null;tab=0;demo=true;reportOrg=''
+  book=demoBook(now());render()
+}
+function exitDemo(){
+  chartVisible=savedChart
+  rangeStart=rangeEnd='';demo=false;book=work;tab=previousTab;undo=workUndo;reportOrg=''
+  book?render():showIntro()
+}
+function transaction(e){
+  const plan=book.plans.find(p=>p.payments.includes(e.id))
+  const sale=uid(book.sales,e.invoiceId)
+  const what=e.kind==='transfer'?account(e.accountId)+' → '+account(e.toId):e.memo||e.category
+  const detail=[date(e.date),org(e.orgId),e.kind!=='transfer'&&uid(book.accounts,e.accountId).name,e.memo&&e.category,e.source==='file'&&'Выписка',sale?.name||plan?.name].filter(Boolean).join(' · ')
+  const sign=e.kind==='out'?'−':e.kind==='transfer'?'↔ ':'+'
+  return row(what,detail,'<span class="'+(e.kind==='in'?'green':'')+'">'+sign+rub(e.amount)+'</span>')
+}
+function accountsPanel(){
+  return panel('Счета и касса',book.accounts.map(a=>row(a.name,a.orgId?org(a.orgId):types[a.kind],rub(summary.cash.balances[a.id]),a.opening===null?button('opening','Указать остаток','soft',a.id):'')).join(''),button('account','＋ Счёт','soft'))
+}
+function paymentsPanel(){
+  const plans=[...summary.plans].sort((a,b)=>a.date.localeCompare(b.date))
+  return panel('Предстоящие расходы',list(plans.filter(p=>p.rest>0).map(p=>row(p.name,(p.date<now()?'Просрочено · ':'')+date(p.date)+' · '+org(p.orgId)+(p.amount>p.rest?' · из '+rub(p.amount):''),rub(p.rest),button('pay','Учесть оплату','soft',p.id))),'Добавьте платёж со сроком. Остаток по нему уменьшится после оплаты.')+(!book.planKnown?button('confirm','Нет предстоящих расходов','plain'):'')+
+    (plans.some(p=>p.rest===0)?'<details><summary>Закрытые платежи</summary>'+plans.filter(p=>!p.rest).map(p=>row(p.name,org(p.orgId),rub(p.amount))).join('')+'</details>':''),button('plan','＋ Расход','soft'))
+}
+function ledger(limit){
+  const rows=book.entries.slice().reverse().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,limit)
+  return panel('Операции',list(rows.map(transaction),'Здесь появятся фактические поступления, расходы и переводы.'),limit?button('nav','Все →','plain',1):'')
+}
+function home(){
+  const s=summary
+  const missing=[s.cash.total===null&&'остатки',book.reserve===null&&'резерв',s.due===null&&'план'].filter(Boolean).join(', ')
+  return `<div class="metrics">${metric('Деньги сегодня',rub(s.cash.total),s.cash.total===null?'Есть счета без остатка':'По всем счетам и кассе','hero')}
+    ${metric(s.available<0?'Не хватает до резерва':'Свободно на 7 дней',rub(s.available===null?null:Math.abs(s.available)),missing?'Уточните '+missing:'Остаток минус план '+rub(s.due)+' и резерв '+rub(book.reserve),s.available<0?'warn':'')}
+    ${metric('Долги покупателей',rub(s.debt),'Неоплаченные отгрузки')}</div>`+
+    '<div class="quick">'+button('in','＋ Поступление','primary')+button('out','− Расход')+button('transfer','⇄ Перевод')+button('sale','＋ Отгрузка')+button('chart',chartVisible?'Скрыть график':'＋ График оборота','soft')+'</div>'+
+    (chartVisible?'<div id="turnover"></div>':'')+
+    '<div class="pair">'+accountsPanel()+paymentsPanel()+'</div>'+ledger(4)
+}
+let rangeStart='',rangeEnd='',chartVisible=false,savedChart=false
+function currentReport(){
+  return financialReport(book,rangeStart||book.start,rangeEnd||now(),reportOrg)
+}
+const percent=v=>v===null?'—':(100*v).toLocaleString('ru-RU',{maximumFractionDigits:2})+' %'
+const moneyString=v=>'<span class="'+(v<0?'warn':v>0?'green':'')+'">'+rub(v)+'</span>'
+function reports(){
+  const r=currentReport()
+  const boundaries='type="date" min="'+book.start+'" max="'+now()+'" required'
+  const filters='<form id="filters" class="quick">'+
+    '<label>Организация<select id="scope">'+options([['','Все организации'],...orgOptions()])+'</select></label>'+
+    field('from','С',boundaries,r.from)+field('to','По',boundaries,r.to)+
+    '<button class="soft">Показать</button>'+button('resetFilters','Весь период','plain')+button('excel','↓ Excel · .xlsx','primary')+'</form>'
+  const breakdown=kind=>r.groups.filter(g=>g.kind===kind).map(g=>
+    '<details class="drill"><summary>'+esc(g.name)+'<strong>'+rub(g.amount)+'</strong></summary>'+g.rows.map(transaction).join('')+'</details>').join('')
+  const cash=panel('ДДС · Движение денег',
+    (r.orgId?note('Остатки общих счетов показаны в отчёте по всем организациям.'):row('На начало',date(r.from),rub(r.first)))+
+    row('Поступления','Внешние платежи',rub(r.incoming))+breakdown('in')+
+    row('Списания','Внешние платежи',rub(r.outgoing))+breakdown('out')+
+    row('Чистый поток','Поступления минус списания',moneyString(r.net))+
+    (r.orgId?'':row('На конец',date(r.to),rub(r.last)))+
+    (r.transfers?note('Внутренние переводы в поток не входят.')+breakdown('transfer'):'')+
+    (!r.orgId&&r.first===null?note('Укажите начальные остатки всех счетов в разделе «Деньги».'):'')+
+    (!r.entries.length?note('Нет операций за период.'):''))
+  const profit=panel('P&L · Прибыли и убытки',
+    row('Выручка','Отгрузок за период · '+r.sales.length,rub(r.revenue))+
+    row('Себестоимость','По отгрузкам',rub(r.cost))+
+    row('Валовая прибыль','Маржа · '+percent(r.margin),moneyString(r.gross))+
+    row('Начисленные расходы','Вне себестоимости',rub(r.overhead))+
+    r.spend.map(g=>'<details class="drill"><summary>'+esc(g.name)+'<strong>'+rub(g.amount)+'</strong></summary>'+g.rows.map(x=>row(x.name,date(x.date)+' · '+org(x.orgId),rub(x.amount))).join('')+'</details>').join('')+
+    row('Результат','Рентабельность · '+percent(r.profitability),moneyString(r.result))+
+    (r.missing?'<aside>Не рассчитана прибыль. Отгрузок без себестоимости — '+r.missing+'.</aside>':'')+
+    note('Предварительно по введённым отгрузкам и начислениям. Движение по счёту само по себе не меняет прибыль.')+
+    button('expense','＋ Начислить расход','soft'))
+  const table=(headers,lines)=>'<div class="flowtable" tabindex="0"><table><thead><tr>'+headers.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+
+    lines.map(xs=>'<tr>'+xs.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
+  const monthly=panel('По месяцам',r.months.length?table(['Месяц','Поступления','Списания','Поток','Выручка','Себестоимость','Валовая прибыль','Расходы','Результат','Рентабельность'],
+    [...r.months,r].map(x=>[x.month||'Итого',rub(x.incoming),rub(x.outgoing),moneyString(x.net),rub(x.revenue),rub(x.cost),rub(x.gross),rub(x.overhead),moneyString(x.result),percent(x.profitability)]))+note('Только месяцы с записями в выбранном периоде. Прочерк означает, что показатель неизвестен или неприменим.'):note('За период записей нет.'))
+  const accounts=r.accounts.length?panel('Счета с учётом переводов',table(['Счёт','На начало','Зачислено','Списано','На конец'],r.accounts.map(x=>[esc(account(x.id)),rub(x.first),rub(x.input),rub(x.output),rub(x.last)]))):''
+  return filters+'<div class="pair">'+cash+profit+'</div><div class="report-stack">'+monthly+accounts+
+    panel('Прибыль по отгрузкам',list(r.sales.map(x=>row(x.name,date(x.date)+' · '+org(x.orgId)+' · Выручка '+rub(x.amount)+' · Себестоимость '+rub(x.cost),moneyString(x.gross),x.cost===null?button('cost','Указать себестоимость','soft',x.id):'')),'Нет отгрузок за период.'))+
+    panel('Долги покупателей на '+date(r.to),'<details><summary>Все неоплаченные заказы · '+rub(r.debt)+'</summary>'+list(r.orders.filter(x=>x.rest).map(x=>row(x.name,date(x.date)+' · '+org(x.orgId)+' · Оплачено '+rub(x.paid),rub(x.rest))),'Долгов по введённым заказам нет.')+'</details>')+'</div>'
+}
+function exportXlsx(){
+  const r=currentReport()
+  const file=excelFile(reportSheets(r,{org,account}))
+  const link=document.createElement('a')
+  link.href=URL.createObjectURL(file)
+  link.download='Flowio-'+(demo?'Пример-':'')+r.from+'_'+r.to+'.xlsx'
+  document.body.append(link);link.click();link.remove()
+  setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+}
+function importStatement(){
+  if(!book.accounts.some(a=>a.kind!=='cash'))throw Error('Добавьте расчётный счёт или личную карту в разделе «Деньги».')
+  modal.innerHTML=`<form id="bank"><div class="heading"><h2>Загрузить выписку</h2>${button('close','×','plain close')}</div>
+    <div class="pick">${orgField()}${select('accountId','Счёт выписки',[])}</div>
+    <label>Рубли · CSV или TXT из 1С Клиент-Банк<input type="file" name="statement" accept=".csv,.txt,.tsv" required></label>
+    ${note('Только учебные данные. Обработка в браузере. CSV — дата, сумма со знаком или дебет и кредит, контрагент и назначение. Для карты вместо последних двух можно указать «Описание операции». UTF-8 или Windows-1251.')}
+    <div id="review"></div><div id="history" hidden></div>
+    <p id="error" role="alert"></p><div class="heading"><b id="summary"></b><button class="primary" disabled>Добавить в операции</button></div></form>`
+  const f=el('bank'),fields=f.elements,file=fields.statement,submit=f.querySelector('.primary'),review=el('review'),history=el('history')
+  let raw=[],rows=[],page=0
+  const perPage=30
+  const current=()=>uid(book.accounts,fields.accountId.value)
+  function compatible(){
+    return book.accounts.filter(a=>!a.orgId||a.orgId===fields.orgId.value)
+  }
+  function source(){
+    fields.accountId.innerHTML=options(compatible().filter(a=>a.kind!=='cash').map(a=>[a.id,account(a.id)]))
+    file.disabled=!current()
+    reset()
+  }
+  function reset(){
+    page=0
+    rows=current()?previewBank(book,current().id,raw,now()):[]
+    el('error').textContent=current()?'':'Нет подходящего счёта. Добавьте его в разделе «Деньги».'
+    history.innerHTML=select('mode','Выписка раньше начала учёта · '+date(book.start),[['','Как учесть остатки?'],['preserve','Пересчитать начальные остатки назад'],['opening','Остатки указаны до первой операции']])+
+      note('Первый вариант сохраняет остатки на утро '+date(book.start)+' с учётом более ранних движений. Второй переносит исходные остатки всех счетов на новую дату без пересчёта. Проверьте полноту истории.')
+    draw()
+  }
+  function totals(){
+    let count=0,plus=0,minus=0,first=book.start
+    for(const x of rows)if(x.selected){
+      count++
+      if(x.amount>0)plus+=x.amount
+      else minus-=x.amount
+      if(x.date<first)first=x.date
+    }
+    history.hidden=first===book.start
+    fields.mode.disabled=history.hidden
+    submit.disabled=!count||(!history.hidden&&!fields.mode.value)
+    el('summary').textContent=count?'Выбрано '+count+' · +'+rub(plus)+' · −'+rub(minus)+(history.hidden?'':' · Учёт с '+date(first)):''
+  }
+  function draw(){
+    const personal=current()?.kind==='personal'
+    const others=compatible().filter(a=>a.id!==current()?.id).map(a=>['@'+a.id,account(a.id)])
+    const categoriesFor=kind=>categories(kind).split('<select name="category">')[1].split('</select>')[0]+(others.length?'<optgroup label="Внутренний перевод · '+(kind==='in'?'откуда':'куда')+'">'+options(others)+'</optgroup>':'')
+    const incoming=categoriesFor('in'),outgoing=categoriesFor('out')
+    const pages=Math.ceil(rows.length/perPage)
+    const nav=pages>1?`<div class="tools"><button type="button" data-turn="-1" ${!page?'disabled':''}>←</button>${page+1} / ${pages}<button type="button" data-turn="1" ${page+1>=pages?'disabled':''}>→</button></div>`:''
+    review.innerHTML=rows.length?`<div class="heading"><b>Операций · ${rows.length}</b>${nav}</div>
+    ${note((personal?'Карта физлица. Отметьте только платежи бизнеса. ':'')+'Проверьте статьи. Для переводов между своими счетами выберите второй счёт и учтите только одну сторону. Сверьте совпадения вручную.')}
+    <div class="tools">${personal?'':'<button type="button" class="soft" data-mark="all">Выбрать все без совпадений</button>'}<button type="button" data-mark="none">Снять выбор</button></div>
+    ${rows.slice(page*perPage,(page+1)*perPage).map((r,j)=>{
+      const i=j+page*perPage
+      return `<div class="bankrow"><label><input type="checkbox" data-index="${i}" ${r.selected?'checked':''} ${r.blocked?'disabled':''}><span>${date(r.date)} · <b class="${r.amount>0?'green':''}">${r.amount>0?'+':''}${rub(r.amount)}</b><small>${esc(r.full)}</small><small class="warn">${esc(r.blocked||(r.suspect?'Совпадает дата и сумма. Проверьте повтор.':''))}${r.full!==r.memo?' Комментарий сократится до 240 знаков.':''}</small></span></label>${r.blocked?'':'<select aria-label="Статья операции '+(i+1)+'" data-cat="'+i+'">'+(r.amount>0?incoming:outgoing)+'</select>'}</div>`
+    }).join('')}`:''
+    for(const s of review.querySelectorAll('[data-cat]'))s.value=rows[+s.dataset.cat].category
+    totals()
+  }
+  review.onclick=e=>{
+    const d=e.target.dataset
+    if(d.mark){
+      for(const r of rows)r.selected=d.mark==='all'&&!r.suspect&&!r.blocked
+      draw()
+    }
+    if(d.turn){page+=Number(d.turn);draw()}
+  }
+  f.onchange=e=>{
+    const t=e.target
+    if(t===fields.orgId)return source()
+    if(t===fields.accountId)return reset()
+    if(t.dataset.index!==undefined)rows[+t.dataset.index].selected=t.checked
+    if(t.dataset.cat!==undefined)rows[+t.dataset.cat].category=t.value
+    totals()
+  }
+  file.onchange=async()=>{
+    raw=[];reset()
+    const item=file.files[0]
+    if(!item)return
+    try{
+      if(!/\.(txt|csv|tsv)$/i.test(item.name)||item.size>5000000)throw Error('Нужен TXT, CSV или TSV размером до 5 МБ.')
+      const bytes=await item.arrayBuffer()
+      if(!f.isConnected||file.files[0]!==item)return
+      raw=readStatement(bytes)
+      reset()
+    }catch(err){if(f.isConnected&&file.files[0]===item)el('error').textContent=err.message}
+  }
+  f.onsubmit=e=>{
+    e.preventDefault()
+    if(submit.disabled)return
+    try{
+      const last=book
+      const next=applyBank(book,current().id,fields.orgId.value,rows,now(),fields.mode.value)
+      save(next);undo=last;rangeStart=rangeEnd=reportOrg=''
+      modal.close();render()
+      notify(warning||'Добавлено операций · '+(next.entries.length-last.entries.length)+'. Отменить можно одной кнопкой.')
+    }catch(err){el('error').textContent=err.message}
+  }
+  source()
+  modal.showModal()
+}
+function page(){
+  if(tab===0)return home()
+  if(tab===1)return '<div class="pair">'+accountsPanel()+panel('Организации',book.orgs.map(o=>row(org(o.id),'')).join(''),button('org','＋ Добавить','soft'))+'</div><div class="quick">'+button('in','＋ Поступление','primary')+button('out','− Расход')+button('transfer','⇄ Перевод')+button('statement','↑ Загрузить выписку','soft')+'</div>'+ledger()
+  if(tab===2)return '<div class="pair">'+paymentsPanel()+panel('Резерв на 7 дней',row('Оставить на счетах','Цель по всему бизнесу',rub(book.reserve),button('reserve','Изменить','soft'))+row('К оплате','До '+date(nextDay(now(),6))+' включительно и просроченные',rub(summary.due))+note('Будущие поступления не увеличивают доступную сумму до оплаты. Отрицательный остаток означает нехватку денег.'))+'</div>'
+  if(tab===3)return panel('Отгрузки и долги',list(summary.receivables.slice().reverse().map(s=>row(s.name,date(s.date)+' · '+org(s.orgId)+' · Выручка '+rub(s.amount)+' · Себестоимость '+rub(s.cost),s.rest?'Долг '+rub(s.rest):'Оплачено','<div class="tools">'+(s.cost===null?button('cost','Себестоимость','',s.id):'')+(s.rest?button('collect','Учесть оплату','soft',s.id):'')+'</div>')),'Добавьте отгрузку. Частичную оплату можно привязать позже.'),button('sale','＋ Отгрузка','primary'))
+  return reports()
+}
+function render(){
+  summary=analyse(book,now())
+  menu.innerHTML=demo?button('exit','Выйти из примера','soft'):button('demo','Пример','plain')+button('export','Скачать копию')
+  const nav=tabs.map((t,i)=>button('nav',`<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${icons[i]}"/></svg>${t}`,i===tab?'selected':'',i)).join('')
+  root.innerHTML=`<div class="shell"><nav aria-label="Разделы">${nav}</nav><main>
+    ${demo?'<aside>Демо · Вымышленные данные. Правки исчезнут при выходе.</aside>':''}
+    ${!demo&&warning?'<aside>'+esc(warning)+'</aside>':''}
+    <div class="heading pagehead"><div><small>${date(book.start)} — ${date(now())} · RUB</small><h1>${tabs[tab]}</h1></div><div class="tools">${undo?button('undo','↶ Отменить','plain'):''}${tab===0?button('reserve','Резерв · '+rub(book.reserve)):''}</div></div>
+    ${page()}<footer>${demo?'Отдельный пример':'Учебная книга · '+(warning?'только в памяти':'хранится в этом браузере')} · Ручной ввод и выписки · Платежи не отправляются</footer></main></div>`
+  if(el('turnover'))mountTurnover(el('turnover'),{entries:book.entries,today:now(),start:book.start})
+  if(el('scope')){
+    el('scope').value=reportOrg
+    const f=el('filters')
+    f.onsubmit=e=>{
+      e.preventDefault()
+      const {from,to}=f.elements
+      if(from.value>to.value)return notify('Начало периода должно быть не позже конца.')
+      rangeStart=from.value;rangeEnd=to.value;reportOrg=el('scope').value;render()
+    }
+    f.oninput=()=>{f.querySelector('[data-a="excel"]').disabled=true}
+  }
+}
+
+const titles={org:'Добавить организацию',account:'Добавить источник',opening:'Начальный остаток',reserve:'Резерв',cost:'Себестоимость',sale:'Новая отгрузка',plan:'Плановый расход',expense:'Начисление расхода',in:'Поступление',out:'Списание',transfer:'Перевод между счетами',pay:'Оплата расхода',collect:'Оплата покупателя'}
+function openForm(act,ref){
+  const orgName=field('name','Название','maxlength="60" required')
+  const linked=act==='pay'||act==='collect'
+  const target=linked?uid(act==='pay'?summary.plans:summary.receivables,ref):null
+  const kind=linked?(act==='pay'?'out':'in'):act
+  const moving=['in','out','transfer'].includes(kind)
+  const eligible=linked?book.entries.filter(e=>e.orgId===target.orgId&&e.amount<=target.rest&&e.kind===kind&&
+   (kind==='in'?e.date>=target.date&&e.invoiceId===null:!book.plans.some(p=>p.payments.includes(e.id)))):[]
+  let content=''
+  if(act==='org')content=select('kind','Тип',[['ip','ИП'],['company','ООО']])+orgName
+  if(act==='account'){
+    const kinds=[['business','Расчётный счёт'],['personal','Личная карта']]
+    if(!book.accounts.some(a=>a.kind==='cash'))kinds.push(['cash','Общая касса'])
+    content=select('kind','Тип источника',kinds)+orgField()+orgName+amountField('Остаток на '+date(book.start)+', ₽','amount',true)+note('Для карты укажите только деньги бизнеса. Касса одна на все организации.')
+  }
+  if(act==='opening')content=note(esc(account(ref)))+amountField('Остаток на '+date(book.start)+', ₽')
+  if(act==='reserve')content=amountField('Не тратить, ₽','amount',false,book.reserve===null?'':book.reserve/100)+note('Укажите 0, если резерв не нужен.')
+  if(act==='cost')content=note(esc(uid(book.sales,ref).name))+amountField('Себестоимость заказа, ₽')
+  if(['sale','plan','expense'].includes(act)){
+    const nameLabel={sale:'Покупатель и заказ',plan:'Кому и за что',expense:'Статья или назначение'}[act]
+    content=orgField()+field('name',nameLabel,'required maxlength="100"')+(act==='plan'?field('date','Срок','type="date" required',now()):defaultDate())+amountField(act==='sale'?'Сумма отгрузки, ₽':'Сумма, ₽')
+    if(act==='sale')content+=amountField('Себестоимость, ₽','cost',true)+note('Поступление денег привязывается к заказу в разделе «Продажи».')
+    if(act==='expense')content+=note('Уменьшает результат по начислению. Деньги со счёта не списывает. Не включайте уже указанную себестоимость.')
+  }
+  if(moving){
+    if(act==='transfer'&&book.accounts.length<2)throw Error('Сначала добавьте второй счёт в разделе «Деньги».')
+    content=target?note(esc(target.name)+' · Осталось '+rub(target.rest)):orgField()
+    if(eligible.length)content+=select('link','Как учесть оплату',[['','Выберите способ'],...eligible.map(e=>[e.id,'Связать · '+date(e.date)+' · '+rub(e.amount)+' · '+account(e.accountId)+' · '+(e.memo||e.category)]),['@new','Записать новую операцию']])+note('Если операция уже есть в журнале, выберите её вместо новой записи.')
+    content+='<fieldset id="payment">'+select('accountId',kind==='transfer'?'Откуда':'Счёт',[])+(kind==='transfer'?select('toId','Куда',[]):'')+defaultDate()+amountField('Сумма, ₽','amount',false,target?target.rest/100:'')+
+      (kind==='transfer'||act==='collect'?'':categories(kind))+field('memo','Комментарий','maxlength="240"')+'</fieldset>'
+    if(act==='out')content+=note('Для погашения планового расхода используйте «Учесть оплату» в календаре.')
+    if(act==='in')content+=note('Если это деньги за отгрузку, свяжите операцию с заказом в разделе «Продажи».')
+  }
+  modal.innerHTML=`<form id="edit"><div class="heading"><h2>${titles[act]}</h2>${button('close','×','plain close')}</div>${content}<p id="error" role="alert"></p><button class="primary">Сохранить</button></form>`
+  const f=el('edit'),inputs=f.elements
+  if(reportOrg&&tab===4&&inputs.orgId)inputs.orgId.value=reportOrg
+  function sync(){
+    if(act==='account'){
+      inputs.orgId.disabled=inputs.kind.value!=='business'
+      inputs.orgId.parentElement.hidden=inputs.orgId.disabled
+    }
+    if(!moving)return
+    const choices=book.accounts.filter(a=>!a.orgId||a.orgId===(target?target.orgId:inputs.orgId.value))
+    const previous=inputs.accountId.value
+    inputs.accountId.innerHTML=options(choices.map(a=>[a.id,account(a.id)]))
+    if(choices.some(a=>a.id===previous))inputs.accountId.value=previous
+    if(kind==='transfer'){
+      const old=inputs.toId.value
+      inputs.toId.innerHTML=options(choices.filter(a=>a.id!==inputs.accountId.value).map(a=>[a.id,account(a.id)]))
+      if(choices.some(a=>a.id===old&&a.id!==inputs.accountId.value))inputs.toId.value=old
+    }
+    const reuse=inputs.link&&inputs.link.value!=='@new'
+    el('payment').disabled=Boolean(reuse)
+    el('payment').hidden=Boolean(reuse)
+    const missing=!reuse&&choices.length<(kind==='transfer'?2:1)
+    el('error').textContent=missing?'Добавьте совместимый счёт для этой организации.':''
+    f.querySelector('.primary').disabled=missing||inputs.link?.value===''
+  }
+  f.onchange=e=>{if(['orgId','kind','accountId','link'].includes(e.target.name))sync()}
+  sync()
+  f.onsubmit=e=>{
+    e.preventDefault()
+    try{
+      const v=Object.fromEntries(new FormData(f))
+      const orgId=target?target.orgId:v.orgId
+      const name=v.name?.trim(), base={id:id(),name,orgId,date:v.date}
+      let cmd
+      if(v.link&&v.link!=='@new')cmd={list:'link',row:{id:v.link,invoiceId:act==='collect'?ref:null},planId:act==='pay'?ref:null}
+      else if(act==='org')cmd={list:'orgs',row:{id:id(),kind:v.kind,name}}
+      else if(act==='account')cmd={list:'accounts',row:{id:id(),kind:v.kind,name,orgId:v.kind==='business'?orgId:null,opening:kopecks(v.amount,true)}}
+      else{
+        const amount=kopecks(v.amount)
+        if(moving)cmd={list:'entries',planId:act==='pay'?ref:null,row:{
+          id:id(),date:v.date,kind,orgId,accountId:v.accountId,toId:v.toId||null,amount,
+          category:v.category||(kind==='transfer'?'Перевод':'Продажи / Оплата'),source:'manual',externalId:null,memo:v.memo.trim(),invoiceId:act==='collect'?ref:null
+        }}
+        if(act==='plan')cmd={list:'plans',row:{...base,amount,payments:[]}}
+        if(act==='expense')cmd={list:'expenses',row:{...base,amount}}
+        if(act==='sale')cmd={list:'sales',row:{...base,amount,cost:kopecks(v.cost,true)}}
+        if(act==='reserve')cmd={list:'reserve',row:amount}
+        if(act==='cost'||act==='opening')cmd={list:act,row:{id:ref,amount}}
+      }
+      apply(cmd)
+      modal.close()
+      render()
+      notify(v.link&&v.link!=='@new'?'Связано без повторной записи':demo?'Изменено в примере':warning||'Сохранено в этом браузере')
+    }catch(err){el('error').textContent=err.message}
+  }
+  modal.showModal()
+}
+function restore(){
+  if(work||demo||snapshot!==null)return
+  modal.innerHTML='<form id="restore"><div class="heading"><h2>Открыть копию</h2>'+button('close','×','plain close')+'</div>'+note('Только учебная книга из локальной беты Flowio. Файл остаётся на устройстве.')+'<label>Файл JSON<input type="file" name="backup" accept=".json" required></label><div id="preview"></div><p id="error" role="alert"></p><button class="primary" disabled>Открыть книгу</button></form>'
+  const f=el('restore'),submit=f.querySelector('.primary'),picker=f.elements.backup
+  let data
+  picker.onchange=async()=>{
+    data=null
+    submit.disabled=true
+    el('preview').textContent=''
+    el('error').textContent=''
+    const file=picker.files[0]
+    if(!file)return
+    try{
+      if(file.size>12000000)throw Error()
+      const candidate=JSON.parse(await file.text())
+      if(!f.isConnected||picker.files[0]!==file)return
+      const s=analyse(candidate,now())
+      if(!candidate.orgs.length||!candidate.accounts.length)throw Error()
+      el('preview').textContent=orgLabel(candidate)+' · операций '+candidate.entries.length+' · остаток '+rub(s.cash.total)
+      data=candidate
+      submit.disabled=false
+    }catch{
+      if(f.isConnected&&picker.files[0]===file)el('error').textContent='Копия не прошла проверку. Проверьте файл и дату устройства.'
+    }
+  }
+  function orgLabel(b){return b.orgs[0].name+(b.orgs.length>1?' и ещё '+(b.orgs.length-1):'')}
+  f.onsubmit=e=>{
+    e.preventDefault()
+    if(!data||work||demo)return
+    try{save(data);modal.close();render()}catch(err){el('error').textContent=err.message}
+  }
+  modal.showModal()
+}
+function download(){
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(book,null,2)],{type:'application/json'}))
+  a.download='Flowio-Beta-'+now()+'.json'
+  document.body.append(a);a.click();a.remove()
+  setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+function setTheme(dark){
+  document.body.classList.toggle('dark',dark)
+  el('theme').textContent=dark?'☀':'☾'
+  el('theme').title=dark?'Светлая тема':'Тёмная тема'
+  el('theme').setAttribute('aria-label',el('theme').title)
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button[data-a]')
+  if(!b)return
+  const a=b.dataset.a,ref=b.dataset.ref
+  try{
+    if(a==='theme'){
+      const dark=!document.body.classList.contains('dark')
+      setTheme(dark)
+      try{localStorage.setItem(key+'.theme',dark?'dark':'light')}catch{}
+    }
+    if(a==='close')modal.close()
+    if(a==='restore')restore()
+    if(a==='demo')enterDemo()
+    if(a==='exit')exitDemo()
+    if(a==='export')download()
+    if(a==='statement')importStatement()
+    if(a==='excel')exportXlsx()
+    if(a==='resetFilters'){rangeStart=rangeEnd='';render()}
+    if(a==='chart'){
+      chartVisible=!chartVisible
+      if(!demo)try{localStorage.setItem(key+'.chart',String(chartVisible))}catch{}
+      render()
+    }
+    if(a==='nav'){tab=Number(ref);render();window.scrollTo(0,0)}
+    if(a==='undo'&&undo){save(undo);undo=null;rangeStart=rangeEnd=reportOrg='';render();notify('Последнее изменение отменено')}
+    if(a==='confirm'){apply({list:'confirmPlan'});render()}
+    if(Object.hasOwn(titles,a))openForm(a,ref)
+  }catch(err){notify(err.message)}
+})
+document.addEventListener('change',e=>{
+  if(e.target.id==='scope')el('filters').requestSubmit()
+})
+function init(){
+  try{
+    chartVisible=localStorage.getItem(key+'.chart')==='true'
+    setTheme(localStorage.getItem(key+'.theme')==='dark')
+    const raw=localStorage.getItem(key)
+    if(raw){
+      const data=JSON.parse(raw)
+      analyse(data,now())
+      if(!data.orgs.length||!data.accounts.length)throw Error('Проверьте данные.')
+      snapshot=raw;book=work=data
+    }
+  }catch{
+    warning='Автосохранение недоступно. Скачайте копию перед закрытием.'
+    let damaged=false
+    try{damaged=Boolean(localStorage.getItem(key))}catch{}
+    if(damaged){
+      root.innerHTML='<section class="box"><h2>Не удалось прочитать локальную книгу</h2>'+note('Данные сохранены без изменений. Проверьте дату устройства и содержимое копии.')+button('demo','Открыть пример')+'</section>'
+      return
+    }
+  }
+  book?render():showIntro()
+}
+init()
+
+return {};})();
+})();</script></body></html>
